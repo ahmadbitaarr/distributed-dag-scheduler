@@ -16,7 +16,7 @@ Team-internal working record (October 30, 2026), written for Hasan and Ahmad. No
 | S1 | No detection of dead workers | Yes | **Resolved** (MS3) | Leases + heartbeats (`SchedulerCore`, `WorkerMain`); `LeaseTest`; 15 fault tests; cluster runs |
 | S2 | A dead worker's task is never re-scheduled | Yes | **Resolved** | Crash oracle and bounded re-run test pass natively and on the course cluster; recovery benchmark (13/13 orphaned tasks recovered) |
 | S3 | All jobs lost if the scheduler crashes | Yes | **Not resolved** (documented) | Spec §2, §5; progress report §C, §G. Fixing it needs a write-ahead log or replication |
-| 1a | Scheduler is a single point of failure; distribute it | Yes (ambition) | **Not resolved** | Architectural change (WAL or consensus), outside a closeout; stated as a limitation. Biggest grading risk |
+| 1a | Scheduler is a single point of failure; distribute it | Yes (ambition) | **Not resolved** | Decision: not an MS3 requirement. The guidelines grade MS3 against the declared specification, which scopes scheduler crashes out; the feedback ties distribution to ambition credit ("Raising the bar", decided at MS5). A single-node write-ahead log would not satisfy it and would not survive pod deletion on Hokea; replication is a redesign. Stated in spec §1 and §5 and progress report §C, §G (which now names the MS2 request) and §H. Biggest grading risk |
 | 1b | Detect stalled/crashed workers and reschedule | Yes | **Resolved** | As S1/S2; pause, partition and lost-heartbeat tests for "stalled" |
 | 1c | Decide duplicate work vs missing work | Yes | **Resolved** | Spec §3 (at-least-once execution, exactly-once recorded completion), progress §C (lease length, fencing, late success rejected) |
 | 1d | Which nodes hold which state | Yes | **Partly** | Spec §1 table states ownership (all decisions in the scheduler; workers stateless; store immutable), but state is still on one node |
@@ -60,11 +60,12 @@ The intermittent failure Ahmad saw (101 passed, 1 failed on `lease_expired`) is 
 | Full pytest suite (`make test`, run 5) | Same | **105 passed, 2 skipped, 0 failed, 0 expected failures**, exit 0; 53 evidence directories; 11 lease expiries, detection 5.01–5.11 s, recovery 5.01–5.11 s with an idle worker |
 | Full pytest suite before the merge (run 4) | Same, source `bfa3b08` | 105 passed, 2 skipped |
 | Hokea adapter and packaging unit tests, including the 2 that need real Hokea | WSL Ubuntu, the course lab's uv environment with public Hokea `427b946` | **25 passed** |
-| Offline history checker over all saved evidence (the logs README's command) | `results/ms3-logs/` | **744 job histories, no violations**; the one directory without an event stream is reported NOT CHECKED, as intended |
+| Offline history checker over all saved evidence (the logs README's command) | `results/ms3-logs/` | **751 job histories, no violations**; the one directory without an event stream is reported NOT CHECKED, as intended |
 | Final (combined) chaos test, repeated | Harness container | **5 of 5 passed** (6 of 6 with run 5); the pre-merge version also 6 of 6 |
 | Bounded re-run test, repeated | Harness container | **3 of 3 passed** (4 of 4 with run 4) |
 | Course cluster, unchanged `6104fa7` package (reproduction) | `team-06`, runner `hokea-runner:2026.08.29.3` | 1 error at setup, as expected: `Hokea source mismatch at check.py` |
 | Course cluster, fixed package (`611c1de`) | Same | **4 passed**, exit 0, cleanup succeeded, 7 histories pass |
+| Course cluster, final code (`6cf42a9`) | Same | **4 passed** in 128.0 s, exit 0, cleanup succeeded, 7 histories pass, no pods left; crash-oracle recovery 5.09 s, bounded re-run 3.96 s after pod deletion |
 | Compose deployment (`make up`, `make demo`, `make down` commands) | Docker Compose, 3 workers | **All exit 0**; `result=22`; video job with all four outputs; history checks passed |
 | Recovery benchmark (`make bench-recovery`) | — | **Not re-executed.** Service code is unchanged since the measured revision; the October 29 results stand (17 of 18 runs complete, 13 of 13 orphaned tasks recovered) |
 | Fault-free benchmark (`make bench`) | — | **Not re-executed** (MS2 Step 12 data, unchanged code paths) |

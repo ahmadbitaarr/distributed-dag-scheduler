@@ -1,0 +1,63 @@
+{
+  "scheduler_run_id": "c4d5b3b9-eed7-4a69-a666-c868e08a0789",
+  "job_id": "263af53a-6046-4f2f-bfdb-416da9cdaace",
+  "state": "RUNNING",
+  "accepted_elapsed_ns": 5399393540,
+  "completed_elapsed_ns": null,
+  "duration_ns": null,
+  "tasks": {
+    "X": {
+      "state": "RUNNING",
+      "parents": [],
+      "satisfied_parents": [],
+      "ready_seq": 1,
+      "owner": "bfa42b48-1824-4584-925f-5e4f21f25ecb",
+      "attempt_no": 1,
+      "attempts": [
+        {
+          "identity": {
+            "scheduler_run_id": "c4d5b3b9-eed7-4a69-a666-c868e08a0789",
+            "job_id": "263af53a-6046-4f2f-bfdb-416da9cdaace",
+            "task_id": "X",
+            "attempt_no": 1,
+            "worker_session_id": "bfa42b48-1824-4584-925f-5e4f21f25ecb"
+          },
+          "state": "RUNNING",
+          "ready_elapsed_ns": 5401064467,
+          "assigned_elapsed_ns": 5484245692,
+          "started_elapsed_ns": 5588172762,
+          "finished_elapsed_ns": null,
+          "start_receipt": {
+            "scheduler_run_id": "c4d5b3b9-eed7-4a69-a666-c868e08a0789",
+            "scheduler_event_seq": 5,
+            "disposition": "ACCEPTED"
+          },
+          "report_receipt": null,
+          "report_ack": null,
+          "last_alive_elapsed_ns": 5588180042,
+          "lease_deadline_elapsed_ns": 10588180042,
+          "lease_renewals": 0
+        }
+      ],
+      "outputs": null
+    },
+    "Y": {
+      "state": "BLOCKED",
+      "parents": [
+        "X"
+      ],
+      "satisfied_parents": [],
+      "ready_seq": 0,
+      "owner": null,
+      "attempt_no": 0,
+      "attempts": [],
+      "outputs": null
+    }
+  },
+  "counts": {
+    "BLOCKED": 1,
+    "RUNNING": 1
+  },
+  "outputs": {},
+  "snapshot_event_seq": 5
+}

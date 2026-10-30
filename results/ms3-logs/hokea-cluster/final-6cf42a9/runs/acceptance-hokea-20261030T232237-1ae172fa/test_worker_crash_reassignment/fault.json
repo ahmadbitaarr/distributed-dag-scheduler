@@ -1,0 +1,32 @@
+{
+  "worker": "worker-1",
+  "hokea_reference_revision": "427b94634b1736ba8e59d4977836162aa58bd2cb",
+  "runtime": "kubernetes",
+  "node": "hokea-ms2-20696735dd-worker-1-node1",
+  "node_index": 1,
+  "old_instance_id": "efcb1ebc-1832-45e2-a2fa-8b6dcc9308b6",
+  "worker_session_id": "bfa42b48-1824-4584-925f-5e4f21f25ecb",
+  "hard_kill_requested": true,
+  "kill_completed": true,
+  "old_instance_running": false,
+  "automatic_restart_observed": false,
+  "mechanism": "force_pod_deletion",
+  "death_observation": {
+    "instance_id": null,
+    "running": false,
+    "gone": true
+  },
+  "schema_version": 1,
+  "event_type": "fault_injected",
+  "producer": "harness",
+  "producer_seq": 1,
+  "utc_timestamp": "2026-10-30T23:23:42.726074+00:00",
+  "elapsed_ns": 4186691853,
+  "request_id": "kill-worker-A",
+  "scheduler_run_id": "c4d5b3b9-eed7-4a69-a666-c868e08a0789",
+  "job_id": "263af53a-6046-4f2f-bfdb-416da9cdaace",
+  "task_id": "X",
+  "attempt_no": 1,
+  "kill_confirmed_elapsed_ns": 4911336904,
+  "gate_operation_timeout_ms": 120000
+}

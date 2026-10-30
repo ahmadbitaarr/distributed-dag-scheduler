@@ -1,0 +1,54 @@
+{
+  "scheduler_run_id": "54530383-0acc-4512-a7cf-a75340f2d79f",
+  "scheduler_event_seq": 96,
+  "lease_ns": 5000000000,
+  "counters": {
+    "accepted_jobs": 3,
+    "accepted_logical_successes": 15,
+    "duplicate_reports": 0,
+    "empty_claims": 227,
+    "expired_attempts": 0,
+    "explicit_failed_attempts": 0,
+    "lease_renewals": 3,
+    "rejected_reports": 0,
+    "retries_assigned": 0
+  },
+  "tasks_by_state": {
+    "ASSIGNED": 0,
+    "BLOCKED": 0,
+    "READY": 0,
+    "RUNNING": 0,
+    "SUCCEEDED": 15
+  },
+  "ready_queue_length": 0,
+  "active_attempts": 0,
+  "job_duration_ns": {
+    "count": 3,
+    "p50": 2177790312,
+    "p95": 2297653790
+  },
+  "scheduling_latency_ns": {
+    "count": 15,
+    "p50": 24267939,
+    "p95": 298001725
+  },
+  "lease_recovery_ns": {
+    "count": 0,
+    "p50": null,
+    "p95": null
+  },
+  "polling": {
+    "0efad46f-5095-48cf-9336-570fa189a331": {
+      "empty_claims": 33,
+      "last_empty_claim_elapsed_ns": 19116469576
+    },
+    "174f7594-836e-4031-820a-2064e9a5da5d": {
+      "empty_claims": 79,
+      "last_empty_claim_elapsed_ns": 19099625729
+    },
+    "6de8bed3-b86d-4593-82e8-c7d9f61792fa": {
+      "empty_claims": 115,
+      "last_empty_claim_elapsed_ns": 19080436986
+    }
+  }
+}
