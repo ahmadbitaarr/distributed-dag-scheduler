@@ -46,6 +46,12 @@ public final class ArtifactClient {
         if(Files.size(target)!=a.length() || !sha256(target).equals(a.sha256())) { Files.deleteIfExists(target); throw new IOException("Artifact integrity mismatch"); }
         return target;
     }
+    /** Delete an attempt-scoped object. True if it was deleted, false if it was not there; ApiException otherwise. */
+    public boolean delete(String key) throws IOException,InterruptedException {
+        var r=transport.request("DELETE",base+"/v1/objects/"+key,null);
+        if(r.statusCode()==404)return false;
+        Transport.ok(r);return true;
+    }
     public Artifact head(String key) throws IOException,InterruptedException {
         var r=transport.request("HEAD",base+"/v1/objects/"+key,null); Transport.ok(r);
         return new Artifact(key,r.headers().firstValueAsLong("Content-Length").orElseThrow(),r.headers().firstValue("X-Content-SHA256").orElseThrow(),r.headers().firstValue("Content-Type").orElseThrow());

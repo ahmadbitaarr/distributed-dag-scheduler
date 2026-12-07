@@ -27,6 +27,8 @@ public final class SchedulerState {
     /** Incrementally maintained gauges and bounded sample windows (Team 1 §4.5.5: no full-history scan under the lock). */
     final Map<TaskState,Long> taskStates=new EnumMap<>(TaskState.class);
     final ArrayDeque<Long> jobDurations=new ArrayDeque<>(),schedulingLatency=new ArrayDeque<>(),leaseRecovery=new ArrayDeque<>();
+    /** MS5: output keys of copies that can never be accepted (cancelled, expired, failed), waiting for deletion from the store. */
+    final ArrayDeque<String> garbage=new ArrayDeque<>();
     /** MS5: per worker session {EWMA of run time / typical run time, samples}; one entry per session, used to infer slow workers. */
     final Map<UUID,double[]> sessionSpeed=new TreeMap<>();
     long readySequence;

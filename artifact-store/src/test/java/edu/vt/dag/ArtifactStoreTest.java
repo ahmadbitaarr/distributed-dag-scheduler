@@ -151,8 +151,53 @@ class ArtifactStoreTest {
     @Test void healthAndMethodErrors() throws Exception {
         var health = http.send(HttpRequest.newBuilder(URI.create(base.replace("/v1/objects/", "/v1/health"))).build(), HttpResponse.BodyHandlers.ofString());
         assertEquals(200, health.statusCode());
-        assertEquals(405, get(KEY, "DELETE").statusCode());
+        assertEquals(403, get(KEY, "DELETE").statusCode(), "source inputs are never deleted");
+        assertEquals(405, get(KEY, "POST").statusCode());
         assertEquals(404, http.send(HttpRequest.newBuilder(URI.create(base.replace("/v1/objects/", "/v1/other"))).build(),
             HttpResponse.BodyHandlers.ofString()).statusCode());
+    }
+
+    // ---- MS5: bounded capacity and safe space recovery (Team 1 §§4.3.5, 4.7.1) ----
+
+    static final String LOSER = "runs/0b7e5c2a-1d3f-4a6b-9c8d-7e6f5a4b3c2d/jobs/1c7e5c2a-1d3f-4a6b-9c8d-7e6f5a4b3c2d/tasks/X/attempts/2/value";
+
+    void capped(long bytes) throws IOException {
+        server.stop(0);
+        server = ArtifactMain.start(0, data, bytes);
+        base = "http://127.0.0.1:" + server.getAddress().getPort() + "/v1/objects/";
+    }
+    long used() throws Exception {
+        var health = http.send(HttpRequest.newBuilder(URI.create(base.replace("/v1/objects/", "/v1/health"))).build(), HttpResponse.BodyHandlers.ofByteArray());
+        return Json.MAPPER.readTree(health.body()).get("used_bytes").asLong();
+    }
+
+    @Test void aFullStoreRefusesClearlyWritesNothingAndRecoversSpaceByDeletingAttemptObjects() throws Exception {
+        capped(10);
+        byte[] six = "123456".getBytes(), five = "abcde".getBytes();
+        assertEquals(201, put(LOSER, six, sha(six), "application/json").statusCode());
+        var full = put(KEY, five, sha(five), "text/plain");
+        assertEquals(507, full.statusCode());
+        assertTrue(full.body().contains("STORE_FULL") && full.body().contains("of 10 available"), full.body());
+        assertEquals(0, files("stage-*").size(), "nothing is staged for a refused upload");
+        assertEquals(200, put(LOSER, six, sha(six), "application/json").statusCode(), "an identical replay needs no new space");
+        assertEquals(6, used());
+        assertEquals(200, get(LOSER, "DELETE").statusCode());     // a losing copy's object: space recovered
+        assertEquals(404, get(LOSER, "HEAD").statusCode());
+        assertEquals(404, get(LOSER, "DELETE").statusCode());
+        assertEquals(0, used());
+        assertEquals(0, files("object-*").size(), "the deleted object's file is gone");
+        assertEquals(201, put(KEY, five, sha(five), "text/plain").statusCode());
+        assertEquals(403, get(KEY, "DELETE").statusCode(), "a source input is protected");
+        assertArrayEquals(five, get(KEY, "GET").body());
+    }
+
+    @Test void refusedOrCorruptUploadsReleaseTheirReservation() throws Exception {
+        capped(10);
+        byte[] bytes = "12345".getBytes();
+        assertEquals(400, put(LOSER, bytes, sha("other".getBytes()), "application/json").statusCode());
+        assertEquals(0, used());
+        assertEquals(201, put(LOSER, bytes, sha(bytes), "application/json").statusCode());
+        assertEquals(409, put(LOSER, "54321".getBytes(), sha("54321".getBytes()), "application/json").statusCode());
+        assertEquals(5, used(), "a conflicting upload releases its reservation");
     }
 }

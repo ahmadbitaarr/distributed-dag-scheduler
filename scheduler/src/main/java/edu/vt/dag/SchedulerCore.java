@@ -59,7 +59,8 @@ public final class SchedulerCore {
     static final int RUNTIME_WINDOW=64;
     private static final List<String> COUNTERS=List.of("accepted_jobs","accepted_logical_successes","explicit_failed_attempts","expired_attempts",
         "lease_renewals","retries_assigned","duplicate_reports","rejected_reports","empty_claims","speculations_triggered","backups_assigned",
-        "backup_wins","original_wins","attempts_cancelled","stop_deliveries","stop_confirmations","permanent_failures","failed_tasks","failed_jobs","cancelled_tasks");
+        "backup_wins","original_wins","attempts_cancelled","stop_deliveries","stop_confirmations","permanent_failures","failed_tasks","failed_jobs","cancelled_tasks",
+        "garbage_keys_enqueued","garbage_deleted","garbage_absent","garbage_delete_failures");
     private final StateStore store;
     private final LongSupplier clock;
     private final long origin;
@@ -102,6 +103,23 @@ public final class SchedulerCore {
     }
     /** End an attempt's ownership: its session may claim again. */
     private static void release(SchedulerState s,Attempt a) {s.active.remove(a.identity.worker_session_id(),a.identity);}
+    /**
+     * Space recovery: a copy that can never be accepted (cancelled, expired or failed) may have uploaded
+     * objects under its own attempt prefix; queue those keys for deletion. Accepted outputs and source
+     * inputs are never queued, and no child is ever bound to a non-accepted copy's objects.
+     */
+    private void discard(SchedulerState s,Task t,Attempt a) {
+        for(String name:t.spec.outputs()){s.garbage.addLast(Model.prefix(a.identity)+name);count(s,"garbage_keys_enqueued");}
+    }
+    /** Up to max keys to delete from the artifact store (the caller deletes them outside the scheduler lock). */
+    public List<String> drainGarbage(int max) {
+        return store.command(s->{var keys=new ArrayList<String>();while(keys.size()<max && !s.garbage.isEmpty())keys.add(s.garbage.removeFirst());return keys;});
+    }
+    /** Results of one deletion pass; keys that failed for a transient reason are queued again. */
+    public void garbageResult(long deleted,long absent,List<String> retry) {
+        store.command(s->{s.counters.merge("garbage_deleted",deleted,Long::sum);s.counters.merge("garbage_absent",absent,Long::sum);
+            s.counters.merge("garbage_delete_failures",(long)retry.size(),Long::sum);retry.forEach(s.garbage::addLast);return null;});
+    }
     /** Expire every lease whose deadline has passed, in assignment order. */
     private int expire(SchedulerState s) {
         long now=now();var due=new ArrayList<Attempt>();
@@ -109,7 +127,7 @@ public final class SchedulerCore {
         due.sort(Comparator.comparingLong(a->a.assignmentSeq));
         for(var a:due) {
             var id=a.identity;var j=s.jobs.get(id.job_id());var t=j.tasks.get(id.task_id());TaskState old=t.state;String request="lease:"+id;
-            a.state=AttemptState.EXPIRED;a.finishedNs=now;release(s,a);count(s,"expired_attempts");
+            a.state=AttemptState.EXPIRED;a.finishedNs=now;release(s,a);count(s,"expired_attempts");discard(s,t,a);
             var peers=t.live();
             if(!peers.isEmpty()) {
                 // A surviving copy keeps the task: no requeue. If the lost copy was the backup, the original may speculate again.
@@ -332,6 +350,7 @@ public final class SchedulerCore {
             }
             ApiException.require(c.child_processes_alive()>=0 && c.stop_latency_ns()>=0,"Invalid stop confirmation");
             a.stopConfirmation=c;count(s,"stop_confirmations");
+            discard(s,t,a);   // again: anything the copy uploaded before it stopped (a stale upload) is removed too
             long seq=event(s,"worker_stop_confirmed","stopped:"+c.identity(),c.identity(),null,null,"winner_attempt_no",a.cancelledBy,"interrupted",c.interrupted(),
                 "child_processes_alive",c.child_processes_alive(),"stop_latency_ns",c.stop_latency_ns(),"task_state",t.state);
             return a.stopConfirmAck=new Ack(s.runId,seq,"CONFIRMED");
@@ -371,7 +390,7 @@ public final class SchedulerCore {
             a.receipt=r;a.finishedNs=now();release(s,a);
             long seq;
             if(r.outcome().equals("FAILURE")) {
-                a.state=AttemptState.FAILED;t.failures++;count(s,"explicit_failed_attempts");
+                a.state=AttemptState.FAILED;t.failures++;count(s,"explicit_failed_attempts");discard(s,t,a);
                 boolean retryable=!Boolean.FALSE.equals(r.error().retryable());
                 if(!retryable){t.permanentFailure=true;count(s,"permanent_failures");}
                 var peers=t.live();
@@ -404,7 +423,7 @@ public final class SchedulerCore {
                 seq=event(s,"task_succeeded",request,id,null,null,"old_state",old,"new_state",t.state,"outputs",t.acceptedOutputs,"report",r,
                     "role",a.role,"winner_attempt_no",id.attempt_no(),"cancelled_attempt_nos",losers.stream().map(x->x.identity.attempt_no()).toList(),"run_ns",run);
                 for(var loser:losers) {
-                    loser.state=AttemptState.CANCELLED;loser.cancelledBy=id.attempt_no();loser.finishedNs=now();release(s,loser);count(s,"attempts_cancelled");
+                    loser.state=AttemptState.CANCELLED;loser.cancelledBy=id.attempt_no();loser.finishedNs=now();release(s,loser);count(s,"attempts_cancelled");discard(s,t,loser);
                     if(loser.startedNs!=null && !window.isEmpty())observeSpeed(s,loser.identity.worker_session_id(),(double)(loser.finishedNs-loser.startedNs)/Math.max(1,median(window)));
                     event(s,"attempt_cancelled",request,loser.identity,null,null,"reason","PEER_WON","winner_attempt_no",id.attempt_no(),"role",loser.role,
                         "started",loser.startedNs!=null,"running_ns",loser.startedNs==null?null:loser.finishedNs-loser.startedNs);

@@ -79,6 +79,22 @@ public final class SchedulerMain {
         // with speculation on, marks stragglers within LEASE_SCAN_MS of crossing their threshold.
         var scanner=Executors.newSingleThreadScheduledExecutor();
         scanner.scheduleWithFixedDelay(()->{try{core.expireLeases();}catch(RuntimeException e){System.err.println(Json.string(Map.of("event_type","lease_scan_error","message",e.toString())));}},scanMs,scanMs,TimeUnit.MILLISECONDS);
-        Runtime.getRuntime().addShutdownHook(new Thread(()->{scanner.shutdownNow();exporter.shutdown();try{exporter.awaitTermination(1,TimeUnit.SECONDS);}catch(InterruptedException e){Thread.currentThread().interrupt();}drain.run();}));
+        // Space recovery, outside the scheduler lock: delete the queued objects of copies that can never be accepted.
+        // A store that is down keeps its keys queued; a key that is already gone is simply counted.
+        var collector=Executors.newSingleThreadScheduledExecutor();
+        collector.scheduleWithFixedDelay(()->{
+            try {
+                var keys=core.drainGarbage(500);if(keys.isEmpty())return;
+                long deleted=0,absent=0;var retry=new ArrayList<String>();
+                for(String key:keys) {
+                    try{if(artifacts.delete(key))deleted++;else absent++;}
+                    catch(ApiException e){if(e.status>=500)retry.add(key);else absent++;}
+                    catch(java.io.IOException e){retry.add(key);}
+                }
+                core.garbageResult(deleted,absent,retry);
+            } catch(InterruptedException e){Thread.currentThread().interrupt();}
+            catch(RuntimeException e){System.err.println(Json.string(Map.of("event_type","garbage_collection_error","message",e.toString())));}
+        },500,500,TimeUnit.MILLISECONDS);
+        Runtime.getRuntime().addShutdownHook(new Thread(()->{scanner.shutdownNow();collector.shutdownNow();exporter.shutdown();try{exporter.awaitTermination(1,TimeUnit.SECONDS);}catch(InterruptedException e){Thread.currentThread().interrupt();}drain.run();}));
     }
 }

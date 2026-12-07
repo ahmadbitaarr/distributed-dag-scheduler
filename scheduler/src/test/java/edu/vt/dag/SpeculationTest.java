@@ -380,6 +380,26 @@ class SpeculationTest {
         assertNull(ms3.claim(new Claim(ms3.runId(), b, UUID.randomUUID())));
     }
 
+    // ---- space recovery (Team 1 §§4.3.5, 4.7.1) ----
+
+    @Test void onlyCopiesThatCanNeverBeAcceptedAreQueuedForDeletion() {
+        chain();
+        var copies = race();
+        core.report(success(copies[1]));                       // the backup wins; the original is cancelled
+        assertEquals(List.of(copies[0].output_prefix() + "value"), core.drainGarbage(100), "the loser's keys, never the winner's");
+        assertEquals(List.of(), core.drainGarbage(100));
+        core.stopped(new StopConfirmation(copies[0].identity(), true, 0, 1));
+        assertEquals(List.of(copies[0].output_prefix() + "value"), core.drainGarbage(100), "queued again once it stopped, for late uploads");
+        var y = claim(c); core.start(y.identity());
+        advance(LEASE); core.expireLeases();                    // an expired copy can never be accepted either
+        assertEquals(List.of(y.output_prefix() + "value"), core.drainGarbage(100));
+        core.garbageResult(2, 1, List.of("retry-me"));
+        assertEquals(List.of("retry-me"), core.drainGarbage(100), "a transient delete failure is retried");
+        assertEquals(2L, counter("garbage_deleted"));
+        assertEquals(1L, counter("garbage_absent"));
+        assertEquals(1L, counter("garbage_delete_failures"));
+    }
+
     // ---- metrics are bounded (Team 1 §4.5.5) ----
 
     @Test void metricsCopyBoundedWindowsAndExactGauges() {

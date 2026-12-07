@@ -149,10 +149,21 @@ class Api:
         assert hashlib.sha256(content).hexdigest() == descriptor["sha256"]
         return content
 
-    def report(self, assignment, outcome="SUCCESS", outputs=None):
-        body = {"identity": assignment["identity"], "outcome": outcome,
-                "outputs": outputs or {}, "error": {"code": "TEST_FAILURE", "message": "Controlled failure"} if outcome == "FAILURE" else None}
+    def report(self, assignment, outcome="SUCCESS", outputs=None, retryable=None):
+        """retryable=False reports a permanent failure (MS5); None keeps the MS3 wire shape."""
+        error = {"code": "TEST_FAILURE", "message": "Controlled failure"} if outcome == "FAILURE" else None
+        if error is not None and retryable is not None:
+            error["retryable"] = retryable
+        body = {"identity": assignment["identity"], "outcome": outcome, "outputs": outputs or {}, "error": error}
         return request(self.scheduler, "/v1/attempts/report", body)
+
+    def heartbeat(self, assignment):
+        """200 RENEWED, 200 STOP (a cancelled copy must stop), or 409 when the lease is gone."""
+        return request(self.scheduler, "/v1/attempts/heartbeat", assignment["identity"])
+
+    def stopped(self, assignment, interrupted=True, children=0, latency_ns=0):
+        body = {"identity": assignment["identity"], "interrupted": interrupted, "child_processes_alive": children, "stop_latency_ns": latency_ns}
+        return request(self.scheduler, "/v1/attempts/stopped", body)
 
     def export(self, directory):
         directory = Path(directory)
@@ -177,6 +188,11 @@ class HistoryViolation(AssertionError):
 def check_history(manifest_value, snapshot, events, worker_events=()):
     """Check decision order and worker start acknowledgments, never cross-node clocks.
 
+    MS5 speculation: a task may have at most two live owners at once, and only if the second was
+    assigned as a marked BACKUP of the live first copy on a different worker session. Exactly one
+    success is accepted per task; every other live copy must then be cancelled, and a child may only
+    read the winner's exact output objects. MS3 histories (no roles) are checked exactly as before.
+
     Raises HistoryViolation for any broken invariant, including a missing event that an invariant needs."""
     def require(condition, message):
         if not condition:
@@ -185,42 +201,98 @@ def check_history(manifest_value, snapshot, events, worker_events=()):
     all_seqs = [e["scheduler_event_seq"] for e in events]
     require(all_seqs == list(range(1, len(all_seqs) + 1)), "scheduler event sequence has a gap or reordering")
     events = [e for e in events if e.get("job_id") == manifest_value["job_id"]]
-    successes, started, assigned, owners, expired = {}, {}, {}, {}, set()
+    successes, winners, started, assigned, expired, dead = {}, {}, {}, {}, set(), set()
+    owners = {}                                   # task -> {attempt_no: worker_session_id} of live copies
+    failed, cancelled = set(), set()
     definitions = {t["task_id"]: t for t in manifest_value["tasks"]}
-    completed = None
+    completed = job_failed = None
+
+    def pop_owner(name, e, what):
+        live = owners.get(name, {})
+        require(live.get(e["attempt_no"]) == e["worker_session_id"], f"{name} {what} for a non-owner" if what != "success"
+                else f"{name} success from a non-owner")
+        del live[e["attempt_no"]]
+        dead.add((name, e["attempt_no"]))
+        return live
+
+    def bound_inputs(name, inputs, where):
+        """A copy's parent inputs must be the parent's accepted (winning) output objects, byte for byte."""
+        for input_name, binding_value in definitions[name]["inputs"].items():
+            parent = binding_value.get("task_id")
+            if parent is None or input_name not in inputs:
+                continue
+            accepted = (winners.get(parent) or {}).get("outputs", {}).get(binding_value["output_name"])
+            require(accepted is not None and inputs[input_name] == accepted,
+                    f"{name} {where} reads {inputs[input_name].get('key') if inputs[input_name] else None} instead of "
+                    f"{parent}'s accepted output (a losing or unaccepted copy's bytes)")
+
     for e in events:
         name, kind = e.get("task_id"), e["event_type"]
-        if kind in ("task_assigned", "task_started", "task_failed", "task_succeeded", "lease_expired"):
+        if kind in ("task_assigned", "task_started", "task_failed", "task_succeeded", "lease_expired", "attempt_cancelled", "task_cancelled"):
             require(name in definitions, f"{kind} for unknown task {name}")
             require(completed is None, f"{kind} for {name} after job_completed")
         if kind == "task_assigned":
-            require(name not in owners, f"two active owners for {name}")
+            live = owners.setdefault(name, {})
+            role = e.get("role") or "ORIGINAL"
+            if live:
+                require(len(live) == 1, f"three active owners for {name}: at most an original and one backup")
+                require(role == "BACKUP", f"two active owners for {name}: the second copy is not a marked backup")
+                original = e.get("backup_of_attempt_no")
+                require(original in live, f"{name} backup {e['attempt_no']} names attempt {original}, which is not its live copy")
+                require(live[original] != e["worker_session_id"], f"{name} backup {e['attempt_no']} runs on the same worker as its original")
+            else:
+                require(role == "ORIGINAL", f"{name} backup {e['attempt_no']} assigned with no live copy to back up")
             require(name not in successes, f"{name} assigned after its logical success")
+            require(name not in failed and name not in cancelled, f"{name} assigned after it failed or was cancelled")
+            require((name, e["attempt_no"]) not in assigned, f"{name} attempt number {e['attempt_no']} reused")
             missing = [p for p in definitions[name]["parents"] if p not in successes]
             require(not missing, f"{name} assigned before parents {missing} succeeded")
-            owners[name] = (e["attempt_no"], e["worker_session_id"])
+            if e.get("inputs") is not None:
+                bound_inputs(name, e["inputs"], f"attempt {e['attempt_no']}")
+            live[e["attempt_no"]] = e["worker_session_id"]
             assigned[(name, e["attempt_no"])] = e["scheduler_event_seq"]
         elif kind == "task_started":
             require((name, e["attempt_no"]) in assigned, f"{name} attempt {e['attempt_no']} started without assignment")
-            require(owners.get(name) == (e["attempt_no"], e["worker_session_id"]), f"{name} started by a non-owner")
+            require(owners.get(name, {}).get(e["attempt_no"]) == e["worker_session_id"], f"{name} started by a non-owner")
             started[e["scheduler_event_seq"]] = (name, e["attempt_no"], e["worker_session_id"])
         elif kind == "task_failed":
-            require(owners.pop(name, None) == (e["attempt_no"], e["worker_session_id"]), f"{name} failure from a non-owner")
+            pop_owner(name, e, "failure")
+            if e.get("new_state") == "FAILED":
+                require(not owners.get(name), f"{name} failed while a copy was still live")
+                failed.add(name)
         elif kind == "lease_expired":
-            # Expiry releases exactly the current owner; that attempt can never act again.
-            require(owners.pop(name, None) == (e["attempt_no"], e["worker_session_id"]), f"{name} lease expiry for a non-owner")
+            # Expiry releases exactly that copy; it can never act again.
+            pop_owner(name, e, "lease expiry")
             expired.add((name, e["attempt_no"]))
+            if e.get("new_state") == "FAILED":
+                require(not owners.get(name), f"{name} failed while a copy was still live")
+                failed.add(name)
         elif kind == "task_succeeded":
             require(name not in successes, f"duplicate logical completion of {name}")
             require((name, e["attempt_no"]) not in expired, f"{name} success from expired attempt {e['attempt_no']}")
-            require(owners.pop(name, None) == (e["attempt_no"], e["worker_session_id"]), f"{name} success from a non-owner")
+            live = pop_owner(name, e, "success")
             report = e.get("report") or {}
             require(report.get("outcome") == "SUCCESS" and (report.get("identity") or {}).get("attempt_no") == e["attempt_no"],
                     f"{name} success without a matching SUCCESS report")
             require((name, e["attempt_no"], e["worker_session_id"]) in started.values(), f"{name} succeeded without an accepted start")
+            if "cancelled_attempt_nos" in e:
+                require(sorted(e["cancelled_attempt_nos"]) == sorted(live), f"{name} winner left copies {sorted(live)} uncancelled")
             successes[name] = e["scheduler_event_seq"]
+            winners[name] = {"attempt_no": e["attempt_no"], "outputs": e.get("outputs") or report.get("outputs") or {}}
+        elif kind == "attempt_cancelled":
+            require(name in successes, f"{name} attempt {e['attempt_no']} cancelled before any success was accepted")
+            require(e.get("winner_attempt_no") == winners[name]["attempt_no"], f"{name} attempt {e['attempt_no']} cancelled for a non-winner")
+            pop_owner(name, e, "cancellation")
+        elif kind == "task_cancelled":
+            require(name not in successes and not owners.get(name), f"{name} cancelled while live or after success")
+            cancelled.add(name)
+        elif kind == "job_failed":
+            require(job_failed is None, "job failed twice")
+            require(e.get("failed_task_id") in failed, f"job failed but {e.get('failed_task_id')} never failed")
+            job_failed = e["scheduler_event_seq"]
         elif kind == "job_completed":
             require(completed is None, "job completed twice")
+            require(job_failed is None, "job completed after it failed")
             require(set(successes) == set(definitions), f"job completed before {sorted(set(definitions) - set(successes))} succeeded")
             completed = e["scheduler_event_seq"]
     for e in worker_events:
@@ -231,6 +303,9 @@ def check_history(manifest_value, snapshot, events, worker_events=()):
                     f"worker operation for {e['task_id']} joined to the wrong scheduler start")
     # A snapshot is atomic at snapshot_event_seq; compare it with the history prefix it covers.
     # (A history exported after the snapshot may legitimately contain later successes of a running job.)
+    for name in successes:
+        # The winner's command cancels every other live copy atomically, so no export can show one left over.
+        require(not owners.get(name), f"{name} still has live copies {sorted(owners.get(name, {}))} after its success")
     covered = snapshot["snapshot_event_seq"]
     require(covered <= len(all_seqs), "snapshot is newer than the exported history")
     states = {n: t["state"] for n, t in snapshot["tasks"].items()}
@@ -238,3 +313,11 @@ def check_history(manifest_value, snapshot, events, worker_events=()):
             "snapshot successes disagree with history")
     require((snapshot["state"] == "SUCCEEDED") == (completed is not None and completed <= covered),
             "snapshot job state disagrees with job_completed")
+    # MS5 snapshots also record each copy's inputs and the winner: the accepted copy read accepted bytes.
+    for n, t in snapshot["tasks"].items():
+        winner = t.get("winner_attempt_no")
+        if winner is not None and n in winners and successes[n] <= covered:
+            require(winner == winners[n]["attempt_no"], f"snapshot winner of {n} disagrees with history")
+        for a in t.get("attempts", []):
+            if a.get("inputs") is not None and a.get("state") == "SUCCEEDED":
+                bound_inputs(n, a["inputs"], f"snapshot attempt {a['identity']['attempt_no']}")
