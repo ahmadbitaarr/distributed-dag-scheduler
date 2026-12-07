@@ -25,7 +25,7 @@ class LeaseTest {
     Report success(Assignment a) {
         return new Report(a.identity(), "SUCCESS", Map.of("value", new Artifact(a.output_prefix() + "value", 1, "0".repeat(64), "application/json")), null);
     }
-    Report failure(Assignment a) { return new Report(a.identity(), "FAILURE", Map.of(), new Failure("TEST", "controlled")); }
+    Report failure(Assignment a) { return new Report(a.identity(), "FAILURE", Map.of(), new Failure("TEST", "controlled", null)); }
     void finish(Assignment a) { core.start(a.identity()); core.report(success(a)); }
     void advance(long ns) { time.addAndGet(ns); }
     @SuppressWarnings("unchecked") Map<String, Object> taskSnap(UUID job, String name) {

@@ -55,11 +55,18 @@ public final class Operations {
         command(List.of("ffprobe","-v","error","-show_streams","-show_format","-of","json",input.toString()),dir,output);
         var info=Json.MAPPER.readTree(Files.readAllBytes(output));if(!info.has("streams")||info.get("streams").isEmpty())throw new IOException("Unreadable video");
     }
+    /** Child processes (ffmpeg/ffprobe) still running; a stopped attempt reports this after its operation thread ends. */
+    private static final java.util.concurrent.atomic.AtomicInteger LIVE_CHILDREN=new java.util.concurrent.atomic.AtomicInteger();
+    public static int liveChildren() {return LIVE_CHILDREN.get();}
+    /** Interrupting the calling thread (a stop or a lease loss) kills the child process before this returns. */
     private static void command(List<String> command,Path dir,Path stdout)throws Exception {
         var builder=new ProcessBuilder(command).redirectError(dir.resolve("media-error.log").toFile());
         builder.redirectOutput(stdout==null?ProcessBuilder.Redirect.DISCARD:ProcessBuilder.Redirect.to(stdout.toFile()));
-        var process=builder.start();
+        var process=builder.start();LIVE_CHILDREN.incrementAndGet();
         try{if(process.waitFor()!=0)throw new IOException("Media operation failed: "+Files.readString(dir.resolve("media-error.log")).substring(0,(int)Math.min(1024,Files.size(dir.resolve("media-error.log")))));}
-        finally{if(process.isAlive()){process.destroyForcibly();process.waitFor();}}
+        finally{
+            if(process.isAlive()){process.destroyForcibly();boolean interrupted=Thread.interrupted();process.waitFor();if(interrupted)Thread.currentThread().interrupt();}
+            LIVE_CHILDREN.decrementAndGet();
+        }
     }
 }

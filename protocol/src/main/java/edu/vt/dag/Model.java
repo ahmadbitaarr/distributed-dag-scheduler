@@ -5,9 +5,13 @@ import java.util.*;
 /** Version 1 wire records. Immutable collections also define semantic replay equality. */
 public final class Model {
     private Model() {}
-    public enum TaskState { BLOCKED, READY, ASSIGNED, RUNNING, SUCCEEDED }
-    public enum AttemptState { ASSIGNED, RUNNING, SUCCEEDED, FAILED, EXPIRED }
-    public enum JobState { ACCEPTED, RUNNING, SUCCEEDED }
+    /** FAILED: no copy is left and a permanent failure (or the retry cap) ended the task. CANCELLED: an ancestor failed. */
+    public enum TaskState { BLOCKED, READY, ASSIGNED, RUNNING, SUCCEEDED, FAILED, CANCELLED }
+    /** CANCELLED (MS5): a concurrent copy's success was accepted first; the worker is told to stop. */
+    public enum AttemptState { ASSIGNED, RUNNING, SUCCEEDED, FAILED, EXPIRED, CANCELLED }
+    public enum JobState { ACCEPTED, RUNNING, SUCCEEDED, FAILED }
+    /** ORIGINAL: taken from the FIFO ready queue. BACKUP: a speculative second copy of a slow live attempt. */
+    public enum AttemptRole { ORIGINAL, BACKUP }
     public record Artifact(String key, long length, String sha256, String media_type) {}
     public record Binding(Artifact source, String task_id, String output_name) {}
     public record OutputBinding(String task_id, String output_name) {}
@@ -35,7 +39,10 @@ public final class Model {
     public record Claim(UUID scheduler_run_id, UUID worker_session_id, UUID claim_id) {}
     public record Identity(UUID scheduler_run_id, UUID job_id, String task_id, int attempt_no,
                            UUID worker_session_id) {}
-    public record Failure(String code, String message) {}
+    /** retryable: null or true means another attempt may succeed; false records a permanent failure (MS5). */
+    public record Failure(String code, String message, Boolean retryable) {}
+    /** What a stopped (cancelled) attempt's worker did when it received the stop instruction (MS5). */
+    public record StopConfirmation(Identity identity, boolean interrupted, int child_processes_alive, long stop_latency_ns) {}
     public record Report(Identity identity, String outcome, Map<String, Artifact> outputs, Failure error) {
         public Report { outputs = frozen(outputs); }
     }

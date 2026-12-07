@@ -15,7 +15,7 @@ class SchedulerCoreTest {
     UUID submit(Manifest m){core.submit(new Submission(core.runId(),m));return m.job_id();}
     Assignment claim(){return core.claim(new Claim(core.runId(),UUID.randomUUID(),UUID.randomUUID()));}
     Report success(Assignment a){return new Report(a.identity(),"SUCCESS",Map.of("value",new Artifact(a.output_prefix()+"value",1,"0".repeat(64),"application/json")),null);}
-    Report failure(Assignment a){return new Report(a.identity(),"FAILURE",Map.of(),new Failure("TEST","controlled"));}
+    Report failure(Assignment a){return new Report(a.identity(),"FAILURE",Map.of(),new Failure("TEST", "controlled", null));}
     void finish(Assignment a){core.start(a.identity());core.report(success(a));}
     @SuppressWarnings("unchecked") Map<String,Object> taskSnapshot(UUID id,String name){return (Map<String,Object>)((Map<?,?>)core.snapshot(id).get("tasks")).get(name);}
 

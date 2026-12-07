@@ -24,7 +24,7 @@ class SchedulerStateMachineTest {
     Report success(Assignment a) {
         return new Report(a.identity(), "SUCCESS", Map.of("value", new Artifact(a.output_prefix() + "value", 1, "0".repeat(64), "application/json")), null);
     }
-    Report failure(Assignment a) { return new Report(a.identity(), "FAILURE", Map.of(), new Failure("TEST", "controlled")); }
+    Report failure(Assignment a) { return new Report(a.identity(), "FAILURE", Map.of(), new Failure("TEST", "controlled", null)); }
     void finish(Assignment a) { core.start(a.identity()); core.report(success(a)); }
     @SuppressWarnings("unchecked") Map<String, Object> taskSnap(UUID job, String name) {
         return (Map<String, Object>) ((Map<?, ?>) core.snapshot(job).get("tasks")).get(name);
@@ -50,7 +50,7 @@ class SchedulerStateMachineTest {
         var stranger = new Identity(id.scheduler_run_id(), id.job_id(), id.task_id(), id.attempt_no(), UUID.randomUUID());
         assertThrows(ApiException.class, () -> core.report(success(a)));                                         // success before RUNNING
         assertThrows(ApiException.class, () -> core.start(stranger));                                            // wrong owner
-        assertThrows(ApiException.class, () -> core.report(new Report(stranger, "FAILURE", Map.of(), new Failure("X", "y"))));
+        assertThrows(ApiException.class, () -> core.report(new Report(stranger, "FAILURE", Map.of(), new Failure("X", "y", null))));
         assertThrows(ApiException.class, () -> core.start(new Identity(id.scheduler_run_id(), id.job_id(), "A", 2, id.worker_session_id()))); // unknown attempt
         assertThrows(ApiException.class, () -> core.start(new Identity(id.scheduler_run_id(), id.job_id(), "B", 1, id.worker_session_id())));  // blocked task
         assertThrows(ApiException.class, () -> core.claim(new Claim(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID())));            // stale run
@@ -198,11 +198,11 @@ class SchedulerStateMachineTest {
                 new Report(id, "SUCCESS", Map.of(), null),
                 new Report(id, "SUCCESS", Map.of("value", art, "extra", art), null),
                 new Report(id, "SUCCESS", Map.of("value", otherAttempt), null),
-                new Report(id, "SUCCESS", Map.of("value", art), new Failure("X", "y")),
-                new Report(id, "FAILURE", Map.of("value", art), new Failure("X", "y")),
+                new Report(id, "SUCCESS", Map.of("value", art), new Failure("X", "y", null)),
+                new Report(id, "FAILURE", Map.of("value", art), new Failure("X", "y", null)),
                 new Report(id, "FAILURE", Map.of(), null),
-                new Report(id, "FAILURE", Map.of(), new Failure("bad code", "y")),
-                new Report(id, "FAILURE", Map.of(), new Failure("X", "y".repeat(2049))),
+                new Report(id, "FAILURE", Map.of(), new Failure("bad code", "y", null)),
+                new Report(id, "FAILURE", Map.of(), new Failure("X", "y".repeat(2049), null)),
                 new Report(id, "MAYBE", Map.of(), null)))
             assertEquals(400, assertThrows(ApiException.class, () -> core.report(bad)).status);
         core.report(new Report(id, "SUCCESS", Map.of("value", art), null));
