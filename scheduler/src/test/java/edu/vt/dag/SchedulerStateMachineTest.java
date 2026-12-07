@@ -208,6 +208,42 @@ class SchedulerStateMachineTest {
         core.report(new Report(id, "SUCCESS", Map.of("value", art), null));
     }
 
+    /**
+     * Team 1 §4.1.6–4.1.7: malformed descriptors and keys outside this attempt's namespace are refused with 400 and change
+     * nothing. The scheduler checks integrity (key, length, SHA-256, media type), not content, so an empty (zero-length)
+     * output with the right descriptor is a valid result.
+     */
+    @Test void malformedOrForeignOutputDescriptorsAreRejectedAndAnEmptyOutputIsAccepted() {
+        var job = submit(manifest(task("A"), task("B")));
+        var a = claim(); core.start(a.identity()); var id = a.identity();
+        String key = a.output_prefix() + "value", hash = "0".repeat(64), media = "application/json";
+        String peer = id.task_id().equals("A") ? "B" : "A";
+        String otherTask = a.output_prefix().replace("/tasks/" + id.task_id() + "/", "/tasks/" + peer + "/") + "value";
+        String otherJob = a.output_prefix().replace(id.job_id().toString(), UUID.randomUUID().toString()) + "value";
+        var before = core.snapshot(job); int eventsBefore = events().size();
+        var nullDescriptor = new HashMap<String, Artifact>(); nullDescriptor.put("value", null);
+        var bad = new ArrayList<Map<String, Artifact>>(List.of(
+            Map.of("value", new Artifact(key, -1, hash, media)),                                // negative length
+            Map.of("value", new Artifact(key, 1, "abc", media)),                                // not a SHA-256
+            Map.of("value", new Artifact(key, 1, "A".repeat(64), media)),                       // upper-case digest
+            Map.of("value", new Artifact(key, 1, hash, "json")),                                // media type without a subtype
+            Map.of("value", new Artifact(key, ManifestValidator.MAX_ARTIFACT + 1, hash, media)),// over 32 MiB (413)
+            Map.of("value", new Artifact(key + "/../x", 1, hash, media)),                       // not a valid key
+            Map.of("value", new Artifact(otherTask, 1, hash, media)),                           // another task's namespace
+            Map.of("value", new Artifact(otherJob, 1, hash, media)),                            // another job's namespace
+            Map.of("value", new Artifact("inputs/" + UUID.randomUUID() + "/value", 1, hash, media)))); // an input, not an output
+        bad.add(nullDescriptor);
+        for (var outputs : bad) {
+            int status = assertThrows(ApiException.class, () -> core.report(new Report(id, "SUCCESS", outputs, null))).status;
+            assertTrue(status == 400 || status == 413, "expected 400/413 for " + outputs + " but got " + status);
+        }
+        assertEquals(before, core.snapshot(job));
+        assertEquals(eventsBefore, events().size());
+        String emptySha = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";   // SHA-256 of zero bytes
+        assertEquals("ACCEPTED", core.report(new Report(id, "SUCCESS", Map.of("value", new Artifact(key, 0, emptySha, media)), null)).disposition());
+        assertEquals(TaskState.SUCCEEDED, taskSnap(job, id.task_id()).get("state"));
+    }
+
     // ---- concurrency stress ----
 
     @Test void concurrentWorkersCompleteManyJobsWithOneSuccessPerTask() throws Exception {

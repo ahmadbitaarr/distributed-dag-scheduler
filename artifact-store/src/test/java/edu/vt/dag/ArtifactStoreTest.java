@@ -56,6 +56,29 @@ class ArtifactStoreTest {
         assertEquals(200, put(KEY, bytes, sha(bytes), "application/octet-stream").statusCode());
     }
 
+    /**
+     * Team 1 §4.1.6–4.1.7: an empty output is integrity-valid. It publishes, HEAD reports length 0 and the SHA-256 of zero
+     * bytes, and the scheduler's check (ArtifactClient.verify) accepts it only with that exact descriptor. Checking content
+     * (for example "a value must be a JSON number") is the consuming operation's job, not the store's or the scheduler's.
+     */
+    @Test void anEmptyOutputIsIntegrityValidAndVerifiedLikeAnyOther() throws Exception {
+        String key = "runs/" + UUID.randomUUID() + "/jobs/" + UUID.randomUUID() + "/tasks/A/attempts/1/value";
+        byte[] none = new byte[0];
+        assertEquals(400, put(key, none, sha("x".getBytes()), "application/json").statusCode());   // digest of other bytes
+        assertEquals(201, put(key, none, sha(none), "application/json").statusCode());
+        var head = get(key, "HEAD");
+        assertEquals(200, head.statusCode());
+        assertEquals(0L, head.headers().firstValueAsLong("Content-Length").orElseThrow());
+        assertEquals(sha(none), head.headers().firstValue("X-Content-SHA256").orElseThrow());
+        assertEquals(0, get(key, "GET").body().length);
+        var client = new ArtifactClient(base.replace("/v1/objects/", ""));
+        client.verify(new Model.Artifact(key, 0, sha(none), "application/json"));
+        for (var wrong : List.of(new Model.Artifact(key, 1, sha(none), "application/json"),
+                                 new Model.Artifact(key, 0, sha("x".getBytes()), "application/json"),
+                                 new Model.Artifact(key, 0, sha(none), "text/plain")))
+            assertEquals(400, assertThrows(ApiException.class, () -> client.verify(wrong)).status);
+    }
+
     @Test void conflictingBytesOrMediaTypeUnderOneKeyAreRejected() throws Exception {
         byte[] a = "first".getBytes(), b = "second".getBytes();
         assertEquals(201, put(KEY, a, sha(a), "text/plain").statusCode());
