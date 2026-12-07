@@ -354,21 +354,55 @@ class SpeculationTest {
 
     // ---- slowness is inferred, not configured ----
 
-    @Test void aWorkerThatLostARaceAfterRunningLongIsNotGivenBackups() {
+    /** Three 1 s runs on session b, then `slow` loses two races after running 2.5 s each: it is suspected slow. */
+    UUID slowWorker() {
         for (int i = 0; i < 3; i++) { submit(manifest(write("X"))); var x = claim(b); core.start(x.identity()); advance(SEC); core.report(success(x)); }
         var slow = UUID.randomUUID();
-        submit(manifest(write("S")));
-        var s = claim(slow); core.start(s.identity());
-        advance(3 * SEC / 2);                                  // threshold 1.5 s
-        var rescue = claim(b); core.start(rescue.identity());
-        advance(SEC); core.report(success(rescue));             // the slow copy ran 2.5 s, 2.5x typical
+        for (int i = 0; i < 2; i++) {
+            submit(manifest(write("S")));
+            var s = claim(slow); core.start(s.identity());
+            assertEquals(i > 0, ((Map<?, ?>) core.metrics().get("worker_speed")).containsKey(slow.toString()), "one observed run after the first race");
+            advance(3 * SEC / 2);                              // threshold 1.5 s
+            var rescue = claim(b); core.start(rescue.identity());
+            advance(SEC); core.report(success(rescue));         // the slow copy ran 2.5 s, 2.5x typical, and lost
+            core.heartbeat(s.identity());                       // STOP; it is free again
+        }
         @SuppressWarnings("unchecked") var speed = (Map<String, Map<String, Object>>) core.metrics().get("worker_speed");
         assertEquals(true, speed.get(slow.toString()).get("suspected_slow"));
+        return slow;
+    }
+
+    @Test void oneSlowRunIsNotEnoughToSuspectAWorker() {
+        for (int i = 0; i < 3; i++) { submit(manifest(write("X"))); var x = claim(b); core.start(x.identity()); advance(SEC); core.report(success(x)); }
+        var unlucky = UUID.randomUUID();
+        submit(manifest(write("S")));
+        var s = claim(unlucky); core.start(s.identity()); advance(3 * SEC); core.report(success(s));
+        @SuppressWarnings("unchecked") var speed = (Map<String, Map<String, Object>>) core.metrics().get("worker_speed");
+        assertEquals(false, speed.get(unlucky.toString()).get("suspected_slow"));
+    }
+
+    @Test void aSuspectedSlowWorkerIsNotGivenBackups() {
+        var slow = slowWorker();
         submit(manifest(write("T")));
         var t = claim(c); core.start(t.identity());
         advance(2 * SEC);
         assertNull(claim(slow), "a suspected-slow worker is not given a backup");
-        assertEquals(2, claim(b).identity().attempt_no());
+        var backup = claim(b);
+        assertEquals("T", backup.identity().task_id());
+        assertEquals(2, backup.identity().attempt_no(), "a healthy idle worker gets the backup instead");
+    }
+
+    @Test void aSuspectedSlowWorkerTakesReadyWorkOnlyAfterTheGracePeriod() {
+        var slow = slowWorker();
+        var job = submit(manifest(write("Z")));
+        assertNull(claim(slow), "a fresh ready task is left for a healthy worker");
+        advance(TimeUnit.MILLISECONDS.toNanos(300));
+        var z = claim(slow);
+        assertNotNull(z, "after the grace period the slow worker still helps");
+        assertEquals(job, z.identity().job_id());
+        assertTrue(counter("slow_worker_deferrals") >= 1);
+        submit(manifest(write("W")));
+        assertEquals("W", claim(c).identity().task_id(), "a healthy worker is never deferred");
     }
 
     @Test void speculationOffKeepsMs3Behaviour() {

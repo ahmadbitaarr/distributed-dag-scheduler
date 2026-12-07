@@ -17,7 +17,7 @@ public final class SchedulerMain {
         if(Boolean.parseBoolean(HttpSupport.env("SPECULATION_ENABLED","false")))
             s=s.withSpeculation(envDouble("SPECULATION_MULTIPLIER",1.5),TimeUnit.MILLISECONDS.toNanos(HttpSupport.envInt("SPECULATION_MIN_MS",200)),
                 TimeUnit.MILLISECONDS.toNanos(HttpSupport.envInt("SPECULATION_FALLBACK_MS",2000)),HttpSupport.envInt("SPECULATION_MIN_SAMPLES",3),
-                HttpSupport.envInt("SPECULATION_MAX_BACKUPS",2));
+                HttpSupport.envInt("SPECULATION_MAX_BACKUPS",2)).withSlowGrace(TimeUnit.MILLISECONDS.toNanos(HttpSupport.envInt("SPECULATION_SLOW_GRACE_MS",300)));
         return s;
     }
     public static void main(String[] args) throws Exception {

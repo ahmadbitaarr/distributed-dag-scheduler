@@ -37,30 +37,38 @@ import static edu.vt.dag.SchedulerState.*;
  */
 public final class SchedulerCore {
     public static final long DEFAULT_LEASE_NS=5_000_000_000L;
-    /** Every tunable in one place. {@link #ms3(long)} keeps MS3 behaviour: no speculation, no retry cap. */
+    /**
+     * Every tunable in one place. {@link #ms3(long)} keeps MS3 behaviour: no speculation, no retry cap.
+     * slowGraceNs: with speculation on, a session inferred to be slow takes a READY task only once that
+     * task has waited this long, so healthy workers get ready work first (0 disables the deferral).
+     */
     public record Settings(long leaseNs,boolean speculation,double multiplier,long minThresholdNs,long fallbackNs,
-                           int minSamples,int maxLiveBackups,int maxTaskFailures) {
+                           int minSamples,int maxLiveBackups,int maxTaskFailures,long slowGraceNs) {
         public Settings {
             if(leaseNs<=0)throw new IllegalArgumentException("Lease must be positive");
-            if(!(multiplier>=1.0) || minThresholdNs<0 || fallbackNs<0 || minSamples<1 || maxLiveBackups<0 || maxTaskFailures<0)
+            if(!(multiplier>=1.0) || minThresholdNs<0 || fallbackNs<0 || minSamples<1 || maxLiveBackups<0 || maxTaskFailures<0 || slowGraceNs<0)
                 throw new IllegalArgumentException("Invalid speculation or retry settings");
         }
-        public static Settings ms3(long leaseNs) {return new Settings(leaseNs,false,1.5,TimeUnit.MILLISECONDS.toNanos(200),TimeUnit.SECONDS.toNanos(2),3,2,0);}
+        public static Settings ms3(long leaseNs) {return new Settings(leaseNs,false,1.5,TimeUnit.MILLISECONDS.toNanos(200),TimeUnit.SECONDS.toNanos(2),3,2,0,TimeUnit.MILLISECONDS.toNanos(300));}
         public Settings withSpeculation(double multiplier,long minThresholdNs,long fallbackNs,int minSamples,int maxLiveBackups) {
-            return new Settings(leaseNs,true,multiplier,minThresholdNs,fallbackNs,minSamples,maxLiveBackups,maxTaskFailures);
+            return new Settings(leaseNs,true,multiplier,minThresholdNs,fallbackNs,minSamples,maxLiveBackups,maxTaskFailures,slowGraceNs);
         }
-        public Settings withMaxTaskFailures(int max) {return new Settings(leaseNs,speculation,multiplier,minThresholdNs,fallbackNs,minSamples,maxLiveBackups,max);}
+        public Settings withMaxTaskFailures(int max) {return new Settings(leaseNs,speculation,multiplier,minThresholdNs,fallbackNs,minSamples,maxLiveBackups,max,slowGraceNs);}
+        public Settings withSlowGrace(long ns) {return new Settings(leaseNs,speculation,multiplier,minThresholdNs,fallbackNs,minSamples,maxLiveBackups,maxTaskFailures,ns);}
         Map<String,Object> describe() {
             return map("speculation_enabled",speculation,"speculation_multiplier",multiplier,"speculation_min_threshold_ns",minThresholdNs,
-                "speculation_fallback_ns",fallbackNs,"speculation_min_samples",minSamples,"speculation_max_live_backups",maxLiveBackups,"max_task_failures",maxTaskFailures);
+                "speculation_fallback_ns",fallbackNs,"speculation_min_samples",minSamples,"speculation_max_live_backups",maxLiveBackups,"max_task_failures",maxTaskFailures,
+                "slow_worker_grace_ns",slowGraceNs,"slow_worker_min_samples",SLOW_MIN_SAMPLES);
         }
     }
+    /** Observed runs needed before a session can be suspected slow, so one unlucky run never sidelines a healthy worker. */
+    static final int SLOW_MIN_SAMPLES=2;
     /** Recent winning run times kept per comparable-task key. */
     static final int RUNTIME_WINDOW=64;
     private static final List<String> COUNTERS=List.of("accepted_jobs","accepted_logical_successes","explicit_failed_attempts","expired_attempts",
         "lease_renewals","retries_assigned","duplicate_reports","rejected_reports","empty_claims","speculations_triggered","backups_assigned",
         "backup_wins","original_wins","attempts_cancelled","stop_deliveries","stop_confirmations","permanent_failures","failed_tasks","failed_jobs","cancelled_tasks",
-        "garbage_keys_enqueued","garbage_deleted","garbage_absent","garbage_delete_failures");
+        "garbage_keys_enqueued","garbage_deleted","garbage_absent","garbage_delete_failures","slow_worker_deferrals");
     private final StateStore store;
     private final LongSupplier clock;
     private final long origin;
@@ -177,7 +185,15 @@ public final class SchedulerCore {
         }
     }
     /** Worker sessions whose observed run times are well above typical are not given backups (slowness is inferred, never configured). */
-    private boolean suspectedSlow(SchedulerState s,UUID session) {var p=s.sessionSpeed.get(session);return p!=null && p[1]>=1 && p[0]>=settings.multiplier();}
+    private boolean suspectedSlow(SchedulerState s,UUID session) {var p=s.sessionSpeed.get(session);return p!=null && p[1]>=SLOW_MIN_SAMPLES && p[0]>=settings.multiplier();}
+    /** A suspected-slow session waits for ready work that no healthy worker took within the grace period. */
+    private boolean deferSlow(SchedulerState s,UUID session) {
+        if(!settings.speculation() || settings.slowGraceNs()==0 || s.ready.isEmpty() || !suspectedSlow(s,session))return false;
+        var head=s.ready.peekFirst();var t=s.jobs.get(head.jobId()).tasks.get(head.taskId());
+        boolean defer=now()-t.readyNs<settings.slowGraceNs();
+        if(defer)count(s,"slow_worker_deferrals");
+        return defer;
+    }
     private void observeSpeed(SchedulerState s,UUID session,double ratio) {
         var p=s.sessionSpeed.computeIfAbsent(session,k->new double[2]);p[0]=p[1]==0?ratio:0.5*p[0]+0.5*ratio;p[1]++;
     }
@@ -262,8 +278,10 @@ public final class SchedulerCore {
             String req=r.claim_id().toString();
             Identity id=s.active.get(r.worker_session_id());
             Task backup=null;
-            if(id==null && s.ready.isEmpty()) {speculate(s);backup=backupFor(s,r.worker_session_id());}
-            if(id==null && s.ready.isEmpty() && backup==null) {
+            // Ready work for this session: FIFO, except that a suspected-slow session waits out the grace period.
+            boolean readyWork=id==null && !s.ready.isEmpty() && !deferSlow(s,r.worker_session_id());
+            if(id==null && !readyWork) {speculate(s);backup=backupFor(s,r.worker_session_id());}
+            if(id==null && !readyWork && backup==null) {
                 // An idle poll records no history and replaces the session's previous idle receipt, so an
                 // idle system's memory stays flat no matter how long workers poll.
                 s.idleClaims.put(r.worker_session_id(),r);count(s,"empty_claims");
