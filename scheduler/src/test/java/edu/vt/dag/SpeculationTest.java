@@ -416,7 +416,16 @@ class SpeculationTest {
 
     // ---- space recovery (Team 1 §§4.3.5, 4.7.1) ----
 
+    @Test void reclaimIsOffByDefaultSoMs3OrphansAreKept() {
+        chain();
+        var copies = race();
+        core.report(success(copies[1]));
+        assertEquals(List.of(), core.drainGarbage(100));
+    }
+
     @Test void onlyCopiesThatCanNeverBeAcceptedAreQueuedForDeletion() {
+        core = new SchedulerCore(new MemoryStateStore(), time::get, SchedulerCore.Settings.ms3(LEASE).withReclaim(true)
+            .withSpeculation(1.5, TimeUnit.MILLISECONDS.toNanos(100), FALLBACK, 3, 2));
         chain();
         var copies = race();
         core.report(success(copies[1]));                       // the backup wins; the original is cancelled

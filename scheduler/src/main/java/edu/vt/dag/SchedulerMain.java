@@ -13,7 +13,8 @@ public final class SchedulerMain {
     static SchedulerCore.Settings settings() {
         long leaseMs=HttpSupport.envInt("LEASE_TIMEOUT_MS",5000);
         if(leaseMs<=0)throw new IllegalArgumentException("LEASE_TIMEOUT_MS must be positive");
-        var s=SchedulerCore.Settings.ms3(TimeUnit.MILLISECONDS.toNanos(leaseMs)).withMaxTaskFailures(HttpSupport.envInt("MAX_TASK_FAILURES",0));
+        var s=SchedulerCore.Settings.ms3(TimeUnit.MILLISECONDS.toNanos(leaseMs)).withMaxTaskFailures(HttpSupport.envInt("MAX_TASK_FAILURES",0))
+            .withReclaim(Boolean.parseBoolean(HttpSupport.env("RECLAIM_OBJECTS","false")));
         if(Boolean.parseBoolean(HttpSupport.env("SPECULATION_ENABLED","false")))
             s=s.withSpeculation(envDouble("SPECULATION_MULTIPLIER",1.5),TimeUnit.MILLISECONDS.toNanos(HttpSupport.envInt("SPECULATION_MIN_MS",200)),
                 TimeUnit.MILLISECONDS.toNanos(HttpSupport.envInt("SPECULATION_FALLBACK_MS",2000)),HttpSupport.envInt("SPECULATION_MIN_SAMPLES",3),

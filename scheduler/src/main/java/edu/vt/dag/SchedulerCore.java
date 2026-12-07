@@ -43,22 +43,24 @@ public final class SchedulerCore {
      * task has waited this long, so healthy workers get ready work first (0 disables the deferral).
      */
     public record Settings(long leaseNs,boolean speculation,double multiplier,long minThresholdNs,long fallbackNs,
-                           int minSamples,int maxLiveBackups,int maxTaskFailures,long slowGraceNs) {
+                           int minSamples,int maxLiveBackups,int maxTaskFailures,long slowGraceNs,boolean reclaim) {
         public Settings {
             if(leaseNs<=0)throw new IllegalArgumentException("Lease must be positive");
             if(!(multiplier>=1.0) || minThresholdNs<0 || fallbackNs<0 || minSamples<1 || maxLiveBackups<0 || maxTaskFailures<0 || slowGraceNs<0)
                 throw new IllegalArgumentException("Invalid speculation or retry settings");
         }
-        public static Settings ms3(long leaseNs) {return new Settings(leaseNs,false,1.5,TimeUnit.MILLISECONDS.toNanos(200),TimeUnit.SECONDS.toNanos(2),3,2,0,TimeUnit.MILLISECONDS.toNanos(300));}
+        public static Settings ms3(long leaseNs) {return new Settings(leaseNs,false,1.5,TimeUnit.MILLISECONDS.toNanos(200),TimeUnit.SECONDS.toNanos(2),3,2,0,TimeUnit.MILLISECONDS.toNanos(300),false);}
         public Settings withSpeculation(double multiplier,long minThresholdNs,long fallbackNs,int minSamples,int maxLiveBackups) {
-            return new Settings(leaseNs,true,multiplier,minThresholdNs,fallbackNs,minSamples,maxLiveBackups,maxTaskFailures,slowGraceNs);
+            return new Settings(leaseNs,true,multiplier,minThresholdNs,fallbackNs,minSamples,maxLiveBackups,maxTaskFailures,slowGraceNs,reclaim);
         }
-        public Settings withMaxTaskFailures(int max) {return new Settings(leaseNs,speculation,multiplier,minThresholdNs,fallbackNs,minSamples,maxLiveBackups,max,slowGraceNs);}
-        public Settings withSlowGrace(long ns) {return new Settings(leaseNs,speculation,multiplier,minThresholdNs,fallbackNs,minSamples,maxLiveBackups,maxTaskFailures,ns);}
+        public Settings withMaxTaskFailures(int max) {return new Settings(leaseNs,speculation,multiplier,minThresholdNs,fallbackNs,minSamples,maxLiveBackups,max,slowGraceNs,reclaim);}
+        public Settings withSlowGrace(long ns) {return new Settings(leaseNs,speculation,multiplier,minThresholdNs,fallbackNs,minSamples,maxLiveBackups,maxTaskFailures,ns,reclaim);}
+        /** Delete objects of copies that can never be accepted (off in MS3, where such orphans are kept). */
+        public Settings withReclaim(boolean on) {return new Settings(leaseNs,speculation,multiplier,minThresholdNs,fallbackNs,minSamples,maxLiveBackups,maxTaskFailures,slowGraceNs,on);}
         Map<String,Object> describe() {
             return map("speculation_enabled",speculation,"speculation_multiplier",multiplier,"speculation_min_threshold_ns",minThresholdNs,
                 "speculation_fallback_ns",fallbackNs,"speculation_min_samples",minSamples,"speculation_max_live_backups",maxLiveBackups,"max_task_failures",maxTaskFailures,
-                "slow_worker_grace_ns",slowGraceNs,"slow_worker_min_samples",SLOW_MIN_SAMPLES);
+                "slow_worker_grace_ns",slowGraceNs,"slow_worker_min_samples",SLOW_MIN_SAMPLES,"reclaim_objects",reclaim);
         }
     }
     /** Observed runs needed before a session can be suspected slow, so one unlucky run never sidelines a healthy worker. */
@@ -117,6 +119,7 @@ public final class SchedulerCore {
      * inputs are never queued, and no child is ever bound to a non-accepted copy's objects.
      */
     private void discard(SchedulerState s,Task t,Attempt a) {
+        if(!settings.reclaim())return;   // off: orphaned objects are kept, as in MS3
         for(String name:t.spec.outputs()){s.garbage.addLast(Model.prefix(a.identity)+name);count(s,"garbage_keys_enqueued");}
     }
     /** Up to max keys to delete from the artifact store (the caller deletes them outside the scheduler lock). */
