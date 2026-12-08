@@ -120,11 +120,14 @@ def test_counters_gauges_and_snapshot_sequence_are_consistent(system):
     events = system.api.events()
     assert snapshot["snapshot_event_seq"] == len(events)                    # nothing else ran
     _, metrics = request(system.scheduler, "/v1/metrics")
-    assert metrics["counters"] == {"accepted_jobs": 1, "accepted_logical_successes": 1, "explicit_failed_attempts": 1,
-                                   "expired_attempts": 0, "lease_renewals": 0,       # MS3 lease counters; no heartbeats here
-                                   "retries_assigned": 1, "duplicate_reports": 1, "rejected_reports": 1, "empty_claims": 0}
+    ms3 = {"accepted_jobs": 1, "accepted_logical_successes": 1, "explicit_failed_attempts": 1,
+           "expired_attempts": 0, "lease_renewals": 0,       # MS3 lease counters; no heartbeats here
+           "retries_assigned": 1, "duplicate_reports": 1, "rejected_reports": 1, "empty_claims": 0}
+    # MS5 adds counters (speculation, stops, failures, space recovery); the MS3 ones are unchanged.
+    assert {k: metrics["counters"][k] for k in ms3} == ms3
+    assert metrics["counters"]["backups_assigned"] == metrics["counters"]["failed_jobs"] == 0
     assert metrics["lease_ns"] == 5_000_000_000 and metrics["lease_recovery_ns"]["count"] == 0
-    assert metrics["tasks_by_state"] == {"BLOCKED": 0, "READY": 1, "ASSIGNED": 0, "RUNNING": 0, "SUCCEEDED": 1}
+    assert metrics["tasks_by_state"] == {"BLOCKED": 0, "READY": 1, "ASSIGNED": 0, "RUNNING": 0, "SUCCEEDED": 1, "FAILED": 0, "CANCELLED": 0}
     assert metrics["ready_queue_length"] == 1 and metrics["active_attempts"] == 0
     assert metrics["scheduling_latency_ns"]["count"] == 2
     kinds = [e["event_type"] for e in events]

@@ -68,7 +68,7 @@ def test_the_same_task_always_gets_a_higher_attempt_number(configured, path):
     m2 = manifest([task("X", delay_ms=100)])
     j2 = api.submit(m2)                                          # control: a different job, queued now
     if path.startswith("failure"):
-        assert api.report(a1, "FAILURE", retryable=True)[0] == 200
+        assert api.report(a1, "FAILURE")[0] == 200
     else:
         wait_for(lambda: api.status(j1)["tasks"]["X"]["attempts"][0]["state"] == "EXPIRED", 10, "lease expiry")
     _, first = api.claim()
@@ -164,8 +164,8 @@ def test_replays_return_saved_receipts_and_expired_reports_are_rejected_symmetri
     jf = api.submit(mf)
     _, f = api.claim()
     assert who(f) == (jf, "X", 1) and api.start(f)[0] == 200
-    first = api.report(f, "FAILURE", retryable=True)
-    second = api.report(f, "FAILURE", retryable=True)
+    first = api.report(f, "FAILURE")
+    second = api.report(f, "FAILURE")
     assert first[0] == 200 and first == second
     out["failure"] = {"first": first[1], "replay": second[1]}
     # Expired attempt: both report types get the same 409.
@@ -180,7 +180,7 @@ def test_replays_return_saved_receipts_and_expired_reports_are_rejected_symmetri
     before = api.status(je)
     late = api.put("3", e["output_prefix"] + "value")
     expired_success = api.report(e, outputs={"value": late})
-    expired_failure = api.report(e, "FAILURE", retryable=True)
+    expired_failure = api.report(e, "FAILURE")
     for status, body in (expired_success, expired_failure):
         assert status == 409 and body["error"]["code"] == "LEASE_EXPIRED", body
     after = api.status(je)

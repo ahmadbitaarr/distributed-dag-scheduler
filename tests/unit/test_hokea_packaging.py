@@ -33,6 +33,35 @@ def test_roundtrip_imports_exact_oracles_and_preserves_nested_files(tmp_path):
     assert payload["environment"]["MS2_HOKEA_RUNTIME"] == "kubernetes"
 
 
+@pytest.mark.parametrize("suite, present, absent, extra", [
+    ("core",
+     ["test_either_copy_wins_and_the_child_reads_its_bytes[original]",
+      "test_the_same_task_always_gets_a_higher_attempt_number[expiry-after-start]",
+      "test_a_backup_beats_a_slowed_worker_and_the_loser_is_stopped",
+      "test_counters_gauges_and_snapshot_sequence_are_consistent", "test_worker_crash_reassignment"],
+     ["test_video_pipeline", "test_paused_worker_loses_its_lease"], None),
+    ("benchmark",
+     ["test_calibration_slowed_worker_runs_5x_and_keeps_renewing", "test_fleet[trial1-healthy]",
+      "test_score_the_paired_comparison"],
+     ["test_worker_crash_reassignment"], {"MS5_P99_JOBS": "20"}),
+])
+def test_ms5_suites_fit_the_budget_and_collect_the_intended_tests(tmp_path, suite, present, absent, extra):
+    output = tmp_path / suite
+    report = packaging.build(output, IMAGES, "source", suite=suite, environment=extra)
+    assert report["bytes"] < report["budget"] == 900_000
+    environment = json.loads((output / "payload.json").read_text())["environment"]
+    assert environment["MS2_HOKEA_RUNTIME"] == "kubernetes"
+    assert all(environment[name] == value for name, value in (extra or {}).items())
+    assert (environment.get("MS5_P99") == "1") == (suite == "benchmark")
+    result = subprocess.run([sys.executable, "-m", "pytest", "--collect-only", "-q"],
+                            cwd=output, capture_output=True, text=True, timeout=60)
+    assert result.returncode == 0, result.stdout + result.stderr
+    for name in present:
+        assert name in result.stdout, name
+    for name in absent:
+        assert name not in result.stdout, name
+
+
 def test_rejects_mutable_images_unless_staff_preloaded_is_explicit(tmp_path):
     tags = {role: role + ":0.2.0" for role in IMAGES}
     with pytest.raises(ValueError, match="immutable"):
