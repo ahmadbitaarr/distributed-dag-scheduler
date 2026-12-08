@@ -36,6 +36,7 @@ Team 1 (Rishi Chawla, Anusha Kuruganty, Abby Sharrett, Thomas Wheeler) red-teame
 | 4.5.3 | `OPERATION_TIMEOUT_MS` attribution | Specified | `test_a_worker_operation_timeout_is_a_reported_failure_not_a_lease_expiry` |
 | 4.5.4 | Tie-breaking for simultaneous readiness | Specified (task-id order) | `test_children_released_together_are_queued_in_task_id_order` |
 | 4.5.5 | Metrics scan holds the lock; 1 s lease loses work | **Fixed** (bounded metrics) and measured; 5 s lease kept | `lease-load-4.5.5` |
+| 4.6.1 (probes T1, T2) | Retries not visible in the API; P-REC settings not readable | T1: Limitation (fair-loss is an assumption about the network). T2: **Fixed**: `/v1/health` already gave the lease; MS5 adds the scan interval and every setting | `test_network_faults.py`; `scheduler-health.json` in each cluster test |
 | 4.6.3, 4.6.4 | Scan latency, P-REC start time | Specified: both ends are scheduler timestamps; expiry is also checked on every command | crash tests on the cluster |
 | 4.7.1 | Disk fill makes the store unusable | **Fixed** (capacity bound, clear error, reclaim) | `ArtifactStoreTest`, `SpeculationTest` |
 | 2, 3, 5.1, 5.2 | Setup, limits, docs, comments | Addressed | README, spec §8, code comments |
@@ -318,6 +319,20 @@ It also increments after ASSIGNED→EXPIRED; see 4.1.2.
 **What this does not measure.** These are local latencies of individual requests. They are not the cluster job-completion p99 of the plot twist, which is reported separately.
 
 ## 4.6 Liveness property L2
+
+### 4.6.1: probes T1 and T2. T1 is a limitation by design; T2 is fixed.
+
+Team 1's L2 test design reports two probes as observability limits rather than violations.
+
+**T1: the fair-loss assumption cannot be verified through the scheduling API.** True, and by design. Fair-loss is an assumption about the network (specification §2: repeated retries eventually get through), not something the scheduler can observe. A reply shows that a request arrived, not how many tries it took. We check behavior under loss from outside the API instead:
+- A per-worker message proxy drops, delays, duplicates and reorders messages. Each injected fault is recorded next to the history (specification §5).
+- `test_network_faults.py` has 7 tests, including `test_lost_claim_and_start_replies_are_replayed_from_receipts` and the chaos campaign. They check that retries are answered from saved receipts and that every guarantee still holds.
+- These tests run in the native suite only ([test-matrix.md](test-matrix.md), "Local only"), because the proxy is in-process.
+
+**T2: P-REC's parameters are not readable from any endpoint.** Partly not reproduced, and fixed in MS5:
+- On `6cf42a9`, the commit Team 1 tested, `GET /v1/health` already returned `lease_timeout_ms`. Our worker reads its heartbeat interval from it.
+- MS5 adds `scan_interval_ms` and every effective scheduler setting (`settings`) to the same response. The test fixture records the response for every test, for example `results/ms5/hokea-core/runs/acceptance-hokea-20261208T052824-9061f796/test_artifact_staging_atomic_publication_and_conflicts/scheduler-health.json`.
+- The `+ 2 s` in P-REC is a constant of the specification (§6), not a setting, so there is nothing to read.
 
 ### 4.6.2: P-REC bound and fencing token under reassignment. Agreed.
 
