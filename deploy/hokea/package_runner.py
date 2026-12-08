@@ -12,14 +12,64 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 BUDGET = 900_000  # Pinned hokea.runner.CONFIGMAP_BUDGET, text bytes on the wire.
-FILES = [
+COMMON = [
     "tests/__init__.py", "tests/conftest.py", "tests/harness/__init__.py",
     "tests/harness/api.py", "tests/harness/runtime.py", "tests/harness/netfault.py", "tests/harness/hokea_adapter.py",
-    "tests/harness/check_evidence.py", "tests/faults/test_worker_crash.py", "tests/faults/test_crash_rerun_bounded.py",
-    "tests/integration/test_functional_workload.py", "tests/integration/test_hokea_smoke.py",
-    "workloads/functional/functional.json", "workloads/functional/expected.json",
-    "deploy/hokea/HOKEA_API_SHA256.json",
+    "tests/harness/check_evidence.py", "deploy/hokea/HOKEA_API_SHA256.json",
 ]
+SAMPLE_HISTORY = ["tests/unit/ms5_sample_history/"]     # a trailing slash ships every file below it
+# MS5: every correctness test that runs through the Hokea adapter. Excluded, because Kubernetes cannot
+# do them or the payload cannot carry them: per-link network faults (native FaultProxy), SIGSTOP pauses,
+# scheduler restarts, the 1.5 MB video fixture and the local Java client tests.
+SUITES = {
+    "core": {
+        "files": COMMON + SAMPLE_HISTORY + [
+            "tests/faults/test_worker_crash.py", "tests/faults/test_crash_rerun_bounded.py", "tests/faults/test_lease_faults.py",
+            "tests/integration/test_functional_workload.py", "tests/integration/test_hokea_smoke.py",
+            "tests/integration/test_api.py", "tests/integration/test_system.py",
+            "tests/integration/test_ms5_runtime.py", "tests/integration/test_ms5_protocol.py",
+            "tests/unit/__init__.py", "tests/unit/test_history_checks.py",
+            "workloads/functional/functional.json", "workloads/functional/expected.json",
+        ],
+        "entry": '''"""Import the project's own tests unchanged; no Hokea-specific assertions."""
+from tests.integration.test_hokea_smoke import test_service_exchange
+from tests.integration.test_functional_workload import test_committed_functional_workload
+from tests.faults.test_worker_crash import test_worker_crash_reassignment
+from tests.faults.test_crash_rerun_bounded import test_dead_worker_task_rerun_within_budget
+from tests.faults.test_lease_faults import (test_crash_at_each_attempt_stage_is_recovered,
+    test_restarted_worker_is_a_new_session_and_the_old_identity_stays_dead, test_slow_worker_with_heartbeats_keeps_its_task)
+from tests.integration.test_api import *
+from tests.integration.test_system import *
+del test_video_pipeline          # needs the 1.5 MB sample video, which exceeds the payload budget
+from tests.integration.test_ms5_runtime import *
+from tests.integration.test_ms5_protocol import *
+from tests.unit.test_history_checks import *
+''',
+        "environment": {},
+    },
+    "benchmark": {
+        "files": COMMON + ["benchmarks/__init__.py", "benchmarks/ms5_p99.py", "tests/benchmark/test_ms5_p99.py"],
+        "entry": '''"""MS5 paired p99 benchmark: calibration, alternating healthy/slow fleets, then scoring."""
+from tests.benchmark.test_ms5_p99 import *
+''',
+        "environment": {"MS5_P99": "1"},
+    },
+    "ms3": {
+        "files": COMMON + [
+            "tests/faults/test_worker_crash.py", "tests/faults/test_crash_rerun_bounded.py",
+            "tests/integration/test_functional_workload.py", "tests/integration/test_hokea_smoke.py",
+            "workloads/functional/functional.json", "workloads/functional/expected.json",
+        ],
+        "entry": '''"""Import the accepted oracles; no Hokea-specific scheduling assertions."""
+from tests.integration.test_hokea_smoke import test_service_exchange
+from tests.integration.test_functional_workload import test_committed_functional_workload
+from tests.faults.test_worker_crash import test_worker_crash_reassignment
+from tests.faults.test_crash_rerun_bounded import test_dead_worker_task_rerun_within_budget
+''',
+        "environment": {},
+    },
+}
+FILES = SUITES["ms3"]["files"]
 
 BOOTSTRAP = '''"""Unpack exact project bytes inside Hokea's writable /project."""
 import base64
@@ -50,12 +100,7 @@ if "--collect-only" in sys.argv or "--co" in sys.argv:
 os.environ["MS2_EVIDENCE_DIR"] = str(here / "runs")
 pytest_plugins = ["tests.conftest"]
 '''
-ENTRY = '''"""Import the accepted oracles; no Hokea-specific scheduling assertions."""
-from tests.integration.test_hokea_smoke import test_service_exchange
-from tests.integration.test_functional_workload import test_committed_functional_workload
-from tests.faults.test_worker_crash import test_worker_crash_reassignment
-from tests.faults.test_crash_rerun_bounded import test_dead_worker_task_rerun_within_budget
-'''
+ENTRY = SUITES["ms3"]["entry"]
 INI = '''[pytest]
 testpaths = test_entry.py
 addopts = -ra --strict-markers
@@ -65,11 +110,12 @@ markers =
 '''
 
 
-def build(output, images, source_revision, *, root=ROOT, allow_preloaded_tags=False):
+def build(output, images, source_revision, *, root=ROOT, allow_preloaded_tags=False, suite="ms3", environment=None):
     if not source_revision or any(c.isspace() for c in source_revision):
         raise ValueError("A nonempty source identifier without whitespace is required")
+    chosen = SUITES[suite]
     env = {"MS2_BACKEND": "hokea", "MS2_HOKEA_RUNTIME": "kubernetes",
-           "MS2_REQUIRE_XFAIL": "0", "MS2_SOURCE_REV": source_revision}
+           "MS2_REQUIRE_XFAIL": "0", "MS2_SOURCE_REV": source_revision, **chosen["environment"], **(environment or {})}
     for role in ["scheduler", "artifact-store", "worker"]:
         image = images[role]
         if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9./_:@-]*", image):
@@ -78,11 +124,18 @@ def build(output, images, source_revision, *, root=ROOT, allow_preloaded_tags=Fa
             raise ValueError("Use immutable image digests or explicitly acknowledge staff-preloaded tags")
         env["MS2_HOKEA_" + role.upper().replace("-", "_") + "_IMAGE"] = image
     files = {}
-    for name in FILES:
+    names = []
+    for entry in chosen["files"]:
+        if entry.endswith("/"):
+            names += sorted(path.relative_to(root).as_posix() for path in (Path(root) / entry).rglob("*")
+                            if path.is_file() and "__pycache__" not in path.parts)
+        else:
+            names.append(entry)
+    for name in names:
         raw = (Path(root) / name).read_bytes()
         files[name] = {"sha256": hashlib.sha256(raw).hexdigest(), "base64": base64.b64encode(raw).decode()}
     payload = json.dumps({"schema_version": 1, "environment": env, "files": files}, sort_keys=True, indent=2)
-    shipped = {"payload.json": payload, "conftest.py": BOOTSTRAP, "test_entry.py": ENTRY, "pytest.ini": INI}
+    shipped = {"payload.json": payload, "conftest.py": BOOTSTRAP, "test_entry.py": chosen["entry"], "pytest.ini": INI}
     size = sum(len(text.encode()) for text in shipped.values())
     if size > BUDGET:
         raise ValueError(f"Runner package costs {size} bytes; pinned ConfigMap budget is {BUDGET}")
@@ -90,7 +143,8 @@ def build(output, images, source_revision, *, root=ROOT, allow_preloaded_tags=Fa
     output.mkdir(parents=True, exist_ok=False)  # Never replace a prior package/run.
     for name, content in shipped.items():
         (output / name).write_text(content)
-    return {"bytes": size, "budget": BUDGET, "files": sorted(shipped), "source_revision": source_revision}
+    return {"bytes": size, "budget": BUDGET, "files": sorted(shipped), "source_revision": source_revision,
+            "suite": suite, "environment": env}
 
 
 def main():
@@ -101,10 +155,15 @@ def main():
     parser.add_argument("--artifact-store-image", required=True)
     parser.add_argument("--worker-image", required=True)
     parser.add_argument("--allow-preloaded-tags", action="store_true")
+    parser.add_argument("--suite", choices=sorted(SUITES), default="ms3",
+                        help="ms3: the four MS3 cluster tests; core: every Hokea-compatible MS3+MS5 test; benchmark: MS5 p99")
+    parser.add_argument("--env", action="append", default=[], metavar="NAME=VALUE",
+                        help="extra runner environment, e.g. MS5_P99_JOBS=20 for a pilot")
     args = parser.parse_args()
     result = build(args.out, {role: getattr(args, role.replace("-", "_") + "_image")
         for role in ["scheduler", "artifact-store", "worker"]}, args.source_revision,
-        allow_preloaded_tags=args.allow_preloaded_tags)
+        allow_preloaded_tags=args.allow_preloaded_tags, suite=args.suite,
+        environment=dict(item.split("=", 1) for item in args.env))
     print(json.dumps(result, indent=2))
 
 

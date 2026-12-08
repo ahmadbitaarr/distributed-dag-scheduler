@@ -7,6 +7,11 @@ and stopped, and the exported history passes check_history.
 
 On a backend that deploys the services itself (Hokea), the scheduler must be started with
 SPECULATION_ENABLED=true and the settings below; the tests read /v1/health and skip otherwise.
+
+Timing. A worker is started only after the original copy is running, so its process (or Pod) start
+time must fit inside the race window. The windows below are several seconds wide: an original that a
+slowed worker runs for 10 s, or a fast original of 8 s against a 1 s threshold. Ahmad's container run
+showed that a 2 s original can finish before the second worker is up, leaving no race at all.
 """
 import pytest
 from tests.harness.api import binding, check_history, manifest, request, task, wait_for
@@ -89,8 +94,8 @@ def assert_loser_stopped(system, worker, job, loser, winner):
 
 def test_a_backup_beats_a_slowed_worker_and_the_loser_is_stopped(ms5):
     system = ms5(SPECULATION_FALLBACK_MS=1500)
-    slow = system.start_worker({"WORKER_SLOWDOWN": "5"})          # X takes 5 s here instead of 1 s
-    m = chain(delay=1000)
+    slow = system.start_worker({"WORKER_SLOWDOWN": "5"})          # X takes 10 s here instead of 2 s
+    m = chain(delay=2000)
     job = system.api.submit(m)
     worker_event(system, slow, "worker_operation_started", job, "X", 1)
     fast = system.start_worker()
@@ -106,7 +111,7 @@ def test_a_backup_beats_a_slowed_worker_and_the_loser_is_stopped(ms5):
     events = system.api.events()
     original_start = one(events, "task_started", job, "X", 1)["elapsed_ns"]
     success = one(events, "task_succeeded", job, "X", 2)["elapsed_ns"]
-    assert success - original_start < 5 * SECOND, "the backup won before the slowed original could finish"
+    assert success - original_start < 10 * SECOND, "the backup won before the slowed original could finish"
     one(events, "attempt_stop_sent", job, "X", 1)
     check_history(m, system.api.status(job), events, all_workers(system))
 
@@ -114,10 +119,10 @@ def test_a_backup_beats_a_slowed_worker_and_the_loser_is_stopped(ms5):
 def test_the_original_wins_when_its_backup_is_slower_and_the_backup_is_stopped(ms5):
     system = ms5(SPECULATION_FALLBACK_MS=1000)
     fast = system.start_worker()
-    m = chain(delay=2000)
+    m = chain(delay=8000)                                          # 7 s for the second worker to come up
     job = system.api.submit(m)
     worker_event(system, fast, "worker_operation_started", job, "X", 1)
-    slow = system.start_worker({"WORKER_SLOWDOWN": "5"})          # the backup would need 10 s
+    slow = system.start_worker({"WORKER_SLOWDOWN": "5"})          # the backup would need 40 s
     worker_event(system, slow, "worker_operation_started", job, "X", 2)
     done = system.api.complete(job, timeout=40)
     x = done["tasks"]["X"]
@@ -131,17 +136,24 @@ def test_the_original_wins_when_its_backup_is_slower_and_the_backup_is_stopped(m
 
 def test_a_backup_that_loses_its_lease_leaves_the_original_running_without_requeue(ms5):
     system = ms5(LEASE_TIMEOUT_MS=2000, SPECULATION_FALLBACK_MS=800)
-    slow = system.start_worker({"WORKER_SLOWDOWN": "3"})          # X takes 6 s here
+    slow = system.start_worker({"WORKER_SLOWDOWN": "5"})          # X takes 10 s here
     m = chain(delay=2000)
     job = system.api.submit(m)
     worker_event(system, slow, "worker_operation_started", job, "X", 1)
     other = system.start_worker()
     worker_event(system, other, "worker_operation_started", job, "X", 2)
-    system.pause_worker(other)                                     # the backup goes silent: only its lease may expire
+    # The backup goes silent, so only its lease may expire. Kubernetes has no SIGSTOP for a Pod, so on
+    # Hokea the backup's Pod is force-deleted instead of paused; the scheduler sees the same silence.
+    pausable = hasattr(system, "pause_worker")
+    if pausable:
+        system.pause_worker(other)
+    else:
+        system.kill_worker(other)
     try:
         done = system.api.complete(job, timeout=40)
     finally:
-        system.resume_worker(other)
+        if pausable:
+            system.resume_worker(other)
     x = done["tasks"]["X"]
     assert [a["state"] for a in x["attempts"]] == ["SUCCEEDED", "EXPIRED"]
     events = system.api.events()
@@ -149,8 +161,9 @@ def test_a_backup_that_loses_its_lease_leaves_the_original_running_without_reque
     assert expired["peer_attempt_no"] == 1 and expired["new_state"] == "RUNNING"
     assert len(find(events, "task_ready", job, "X")) == 1, "no requeue while the original survives"
     assert_child_reads_winner(system, done, winner=1)
-    wait_for(lambda: any(e["event_type"] in ("worker_lease_lost", "attempt_rejected") and e.get("job_id") == job and e.get("attempt_no") == 2
-                         for e in system.worker_events(other)), timeout=15, description="the resumed backup learns its lease is gone")
+    if pausable:
+        wait_for(lambda: any(e["event_type"] in ("worker_lease_lost", "attempt_rejected") and e.get("job_id") == job and e.get("attempt_no") == 2
+                             for e in system.worker_events(other)), timeout=15, description="the resumed backup learns its lease is gone")
     check_history(m, system.api.status(job), system.api.events(), all_workers(system))
 
 
@@ -186,11 +199,12 @@ def test_a_retryable_failure_is_retried_and_counted(ms5):
 
 def test_crash_recovery_without_a_backup_still_requeues_after_the_lease(ms5):
     system = ms5(LEASE_TIMEOUT_MS=2000, SPECULATION_FALLBACK_MS=30000)   # threshold far beyond the lease
-    a = system.start_worker()
-    m = chain(delay=3000)
+    workers = [system.start_worker(), system.start_worker()]       # both polling before X exists
+    m = chain(delay=10000)
     job = system.api.submit(m)
+    holder = wait_for(lambda: system.api.status(job)["tasks"]["X"]["attempts"], 20, "X assignment")[0]
+    a = next(w for w in workers if system.worker_session(w) == holder["identity"]["worker_session_id"])
     worker_event(system, a, "worker_operation_started", job, "X", 1)
-    system.start_worker()
     system.kill_worker(a)
     done = system.api.complete(job, timeout=40)
     x = done["tasks"]["X"]

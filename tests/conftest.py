@@ -7,6 +7,7 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 import pytest
+from tests.harness.api import request as http_request
 from tests.harness.runtime import harness
 
 
@@ -45,6 +46,9 @@ def system(request):
     cleanup_succeeded = False
     try:
         with harness(directory) as instance:
+            # The settings the scheduler actually runs with (MS5: speculation, lease, retry cap, reclaim).
+            status, health = http_request(instance.scheduler, "/v1/health")
+            (directory / "scheduler-health.json").write_text(json.dumps({"status": status, "body": health}, indent=2))
             yield instance
         cleanup_succeeded = True
     finally:

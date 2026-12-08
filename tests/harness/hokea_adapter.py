@@ -55,6 +55,20 @@ def verify_api(mode, import_module=importlib.import_module):
     return parent
 
 
+# Service settings a test may set in its own environment (the native backend's processes inherit
+# them). Hokea starts each service in its own container or Pod, so these are forwarded explicitly;
+# the services report the values they actually use in GET /v1/health, which the fixture records.
+SCHEDULER_SETTINGS = ("LEASE_TIMEOUT_MS", "LEASE_SCAN_MS", "MAX_TASK_FAILURES", "RECLAIM_OBJECTS",
+                      "SPECULATION_ENABLED", "SPECULATION_MULTIPLIER", "SPECULATION_MIN_MS", "SPECULATION_FALLBACK_MS",
+                      "SPECULATION_MIN_SAMPLES", "SPECULATION_MAX_BACKUPS", "SPECULATION_SLOW_GRACE_MS")
+STORE_SETTINGS = ("MAX_STORE_BYTES",)
+
+
+def forwarded(names, environ=None):
+    environ = os.environ if environ is None else environ
+    return {name: environ[name] for name in names if name in environ}
+
+
 def docker_config(config, shared_network, worker):
     """Narrow pinned _compose_config bridge: existing images, shared HTTP network, no worker port."""
     for service in config["services"].values():
@@ -199,13 +213,15 @@ class HokeaHarness:
 
     def __enter__(self):
         try:
-            store = self._launch("artifact-store", "artifact-store", {"PORT": "8081", "DATA_DIR": "/data"}, 8081)
+            store = self._launch("artifact-store", "artifact-store",
+                                 {"PORT": "8081", "DATA_DIR": "/data", **forwarded(STORE_SETTINGS)}, 8081)
             self.artifacts = store.node(1).url
             if self.mode == "docker":
                 self.shared_network = store.prefix + "-client"
             self.artifact_internal = self._internal_url(store, 8081)
             wait_for(lambda: ready(self.artifacts), timeout=90, description="Hokea artifact readiness")
-            scheduler = self._launch("scheduler", "scheduler", {"PORT": "8080", "ARTIFACT_BASE_URL": self.artifact_internal}, 8080)
+            scheduler = self._launch("scheduler", "scheduler", {"PORT": "8080", "ARTIFACT_BASE_URL": self.artifact_internal,
+                                                                **forwarded(SCHEDULER_SETTINGS)}, 8080)
             self.scheduler = scheduler.node(1).url
             self.scheduler_internal = self._internal_url(scheduler, 8080)
             wait_for(lambda: ready(self.scheduler), timeout=90, description="Hokea scheduler readiness")
@@ -241,6 +257,9 @@ class HokeaHarness:
             except json.JSONDecodeError:
                 pass  # raw stdout including diagnostics is retained.
         return events
+
+    def worker_session(self, name):
+        return next(e["worker_session_id"] for e in self.worker_events(name) if e["event_type"] == "worker_session_started")
 
     def worker_running(self, name):
         state = self.factory.observe(self.clusters[name])
