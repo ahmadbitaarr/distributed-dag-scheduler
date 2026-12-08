@@ -60,6 +60,16 @@ def test_ms5_suites_fit_the_budget_and_collect_the_intended_tests(tmp_path, suit
         assert name in result.stdout, name
     for name in absent:
         assert name not in result.stdout, name
+    if suite == "core":
+        # The checker tests need no services, so they run from the unpacked package exactly as on the
+        # cluster. This fails if a file they read (such as the MS3 sample export) was left out.
+        from tests.unit import test_history_checks as checks
+        names = sorted(name for name, value in vars(checks).items() if name.startswith("test_") and callable(value))
+        result = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider",
+                                 *("test_entry.py::" + name for name in names)],
+                                cwd=output, capture_output=True, text=True, timeout=120)
+        assert result.returncode == 0, result.stdout[-3000:] + result.stderr[-3000:]
+        assert " passed" in result.stdout and "error" not in result.stdout.lower(), result.stdout[-3000:]
 
 
 def test_rejects_mutable_images_unless_staff_preloaded_is_explicit(tmp_path):

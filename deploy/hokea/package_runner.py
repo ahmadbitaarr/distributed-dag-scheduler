@@ -17,7 +17,8 @@ COMMON = [
     "tests/harness/api.py", "tests/harness/runtime.py", "tests/harness/netfault.py", "tests/harness/hokea_adapter.py",
     "tests/harness/check_evidence.py", "deploy/hokea/HOKEA_API_SHA256.json",
 ]
-SAMPLE_HISTORY = ["tests/unit/ms5_sample_history/"]     # a trailing slash ships every file below it
+# The checker tests read the MS3 sample export and the MS5 sample races. A trailing slash ships every file below it.
+SAMPLE_HISTORY = ["results/handoffs/step-08/sample-history/", "tests/unit/ms5_sample_history/"]
 # MS5: every correctness test that runs through the Hokea adapter. Excluded, because Kubernetes cannot
 # do them or the payload cannot carry them: per-link network faults (native FaultProxy), SIGSTOP pauses,
 # scheduler restarts, the 1.5 MB video fixture and the local Java client tests.

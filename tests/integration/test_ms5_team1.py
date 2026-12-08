@@ -129,15 +129,26 @@ def test_a_child_is_claimable_as_soon_as_its_parent_success_is_accepted(configur
     claimed = time.monotonic()
     assert code == 200 and who(c) == (job, "C", 1)
     snapshot = api.status(job)
-    parent_finished = snapshot["tasks"]["P"]["attempts"][0]["finished_elapsed_ns"]
-    child_ready = snapshot["tasks"]["C"]["attempts"][0]["ready_elapsed_ns"]
     events = api.events()
+    by_seq = {e["scheduler_event_seq"]: e for e in events}
+    accepted = by_seq[receipt["scheduler_event_seq"]]
     released = next(e for e in events if e["event_type"] == "dependency_satisfied")
-    assert released["parent_success_event_seq"] == receipt["scheduler_event_seq"]
+    ready = next(e for e in events if e["event_type"] == "task_ready" and e["task_id"] == "C")
+    assert accepted["event_type"] == "task_succeeded" and accepted["task_id"] == "P"
+    assert released["parent_success_event_seq"] == accepted["scheduler_event_seq"]
+    # The same command: one request id, and nothing else happens between the acceptance and the release.
+    assert accepted["request_id"] == released["request_id"] == ready["request_id"]
+    assert [released["scheduler_event_seq"], ready["scheduler_event_seq"]] == [accepted["scheduler_event_seq"] + 1,
+                                                                              accepted["scheduler_event_seq"] + 2]
+    child_ready = snapshot["tasks"]["C"]["attempts"][0]["ready_elapsed_ns"]
+    parent_report_received = snapshot["tasks"]["P"]["attempts"][0]["finished_elapsed_ns"]
     result = {"client_ms_from_parent_ack_to_child_claim": (claimed - returned) * 1000,
-              "scheduler_ns_from_parent_acceptance_to_child_ready": child_ready - parent_finished,
-              "parent_success_event_seq": receipt["scheduler_event_seq"],
-              "dependency_satisfied_event_seq": released["scheduler_event_seq"]}
+              "scheduler_ns_from_parent_acceptance_to_child_ready": child_ready - accepted["elapsed_ns"],
+              # Not a release delay: the report command's own work before acceptance (verification, first-use JIT).
+              "scheduler_ns_from_report_command_start_to_acceptance": accepted["elapsed_ns"] - parent_report_received,
+              "parent_success_event_seq": accepted["scheduler_event_seq"],
+              "dependency_satisfied_event_seq": released["scheduler_event_seq"],
+              "child_ready_event_seq": ready["scheduler_event_seq"]}
     record(system, "child-release.json", result)
     assert 0 <= result["scheduler_ns_from_parent_acceptance_to_child_ready"] < 50_000_000
     assert result["client_ms_from_parent_ack_to_child_claim"] < 1000
