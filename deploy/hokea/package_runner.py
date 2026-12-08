@@ -27,7 +27,7 @@ SUITES = {
             "tests/faults/test_worker_crash.py", "tests/faults/test_crash_rerun_bounded.py", "tests/faults/test_lease_faults.py",
             "tests/integration/test_functional_workload.py", "tests/integration/test_hokea_smoke.py",
             "tests/integration/test_api.py", "tests/integration/test_system.py",
-            "tests/integration/test_ms5_runtime.py", "tests/integration/test_ms5_protocol.py",
+            "tests/integration/test_ms5_runtime.py", "tests/integration/test_ms5_protocol.py", "tests/integration/test_ms5_team1.py",
             "tests/unit/__init__.py", "tests/unit/test_history_checks.py",
             "workloads/functional/functional.json", "workloads/functional/expected.json",
         ],
@@ -43,6 +43,7 @@ from tests.integration.test_system import *
 del test_video_pipeline          # needs the 1.5 MB sample video, which exceeds the payload budget
 from tests.integration.test_ms5_runtime import *
 from tests.integration.test_ms5_protocol import *
+from tests.integration.test_ms5_team1 import *
 from tests.unit.test_history_checks import *
 ''',
         "environment": {},
