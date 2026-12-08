@@ -1,0 +1,41 @@
+{
+  "scheduler_run_id": "74a63537-957a-4600-80ee-847fcfa23460",
+  "scheduler_event_seq": 37,
+  "lease_ns": 3000000000,
+  "counters": {
+    "accepted_jobs": 3,
+    "accepted_logical_successes": 3,
+    "duplicate_reports": 2,
+    "empty_claims": 0,
+    "expired_attempts": 1,
+    "explicit_failed_attempts": 1,
+    "lease_renewals": 0,
+    "rejected_reports": 2,
+    "retries_assigned": 2
+  },
+  "tasks_by_state": {
+    "ASSIGNED": 0,
+    "BLOCKED": 0,
+    "READY": 0,
+    "RUNNING": 0,
+    "SUCCEEDED": 3
+  },
+  "ready_queue_length": 0,
+  "active_attempts": 0,
+  "job_duration_ns": {
+    "count": 3,
+    "p50": 343100210,
+    "p95": 3118552380
+  },
+  "scheduling_latency_ns": {
+    "count": 5,
+    "p50": 27517120,
+    "p95": 42267869
+  },
+  "lease_recovery_ns": {
+    "count": 1,
+    "p50": 3039802395,
+    "p95": 3039802395
+  },
+  "polling": {}
+}

@@ -1,0 +1,86 @@
+{
+  "scheduler_run_id": "ca3760fe-e1d8-4014-b9d9-fd24719fa420",
+  "scheduler_event_seq": 19,
+  "lease_ns": 2000000000,
+  "settings": {
+    "speculation_enabled": true,
+    "speculation_multiplier": 1.5,
+    "speculation_min_threshold_ns": 200000000,
+    "speculation_fallback_ns": 30000000000,
+    "speculation_min_samples": 3,
+    "speculation_max_live_backups": 2,
+    "max_task_failures": 0,
+    "slow_worker_grace_ns": 300000000,
+    "slow_worker_min_samples": 2,
+    "reclaim_objects": false
+  },
+  "counters": {
+    "accepted_jobs": 1,
+    "accepted_logical_successes": 2,
+    "attempts_cancelled": 0,
+    "backup_wins": 0,
+    "backups_assigned": 0,
+    "cancelled_tasks": 0,
+    "duplicate_reports": 0,
+    "empty_claims": 71,
+    "expired_attempts": 1,
+    "explicit_failed_attempts": 0,
+    "failed_jobs": 0,
+    "failed_tasks": 0,
+    "garbage_absent": 0,
+    "garbage_delete_failures": 0,
+    "garbage_deleted": 0,
+    "garbage_keys_enqueued": 0,
+    "lease_renewals": 27,
+    "original_wins": 0,
+    "permanent_failures": 0,
+    "rejected_reports": 0,
+    "retries_assigned": 1,
+    "slow_worker_deferrals": 0,
+    "speculations_triggered": 0,
+    "stop_confirmations": 0,
+    "stop_deliveries": 0
+  },
+  "tasks_by_state": {
+    "ASSIGNED": 0,
+    "BLOCKED": 0,
+    "CANCELLED": 0,
+    "FAILED": 0,
+    "READY": 0,
+    "RUNNING": 0,
+    "SUCCEEDED": 2
+  },
+  "ready_queue_length": 0,
+  "active_attempts": 0,
+  "live_backups": 0,
+  "job_duration_ns": {
+    "count": 1,
+    "p50": 13943790113,
+    "p95": 13943790113,
+    "p99": 13943790113
+  },
+  "scheduling_latency_ns": {
+    "count": 3,
+    "p50": 14140997,
+    "p95": 28754059,
+    "p99": 28754059
+  },
+  "lease_recovery_ns": {
+    "count": 1,
+    "p50": 2094024773,
+    "p95": 2094024773,
+    "p99": 2094024773
+  },
+  "metric_window": 10000,
+  "polling": {
+    "7de5bd96-e1f8-4ef3-839d-baf7ba8de2ee": {
+      "empty_claims": 70,
+      "last_empty_claim_elapsed_ns": 22926248665
+    },
+    "a54d2756-164a-439c-96b4-a01d473d6e0b": {
+      "empty_claims": 1,
+      "last_empty_claim_elapsed_ns": 8741322013
+    }
+  },
+  "worker_speed": {}
+}

@@ -1,0 +1,83 @@
+{
+  "d13aa131-cfb5-4af3-8f47-a981e2ff3e31": {
+    "schema_version": 1,
+    "job_id": "d13aa131-cfb5-4af3-8f47-a981e2ff3e31",
+    "tasks": [
+      {
+        "task_id": "P",
+        "operation": "fixture_write",
+        "parameters": {
+          "value": 3
+        },
+        "parents": [],
+        "inputs": {},
+        "outputs": [
+          "value"
+        ]
+      },
+      {
+        "task_id": "C2",
+        "operation": "fixture_add",
+        "parameters": {
+          "amount": 1
+        },
+        "parents": [
+          "P"
+        ],
+        "inputs": {
+          "value": {
+            "task_id": "P",
+            "output_name": "value"
+          }
+        },
+        "outputs": [
+          "value"
+        ]
+      },
+      {
+        "task_id": "C1",
+        "operation": "fixture_add",
+        "parameters": {
+          "amount": 1
+        },
+        "parents": [
+          "P"
+        ],
+        "inputs": {
+          "value": {
+            "task_id": "P",
+            "output_name": "value"
+          }
+        },
+        "outputs": [
+          "value"
+        ]
+      },
+      {
+        "task_id": "C3",
+        "operation": "fixture_add",
+        "parameters": {
+          "amount": 1
+        },
+        "parents": [
+          "P"
+        ],
+        "inputs": {
+          "value": {
+            "task_id": "P",
+            "output_name": "value"
+          }
+        },
+        "outputs": [
+          "value"
+        ]
+      }
+    ],
+    "final_outputs": {
+      "result": {
+        "task_id": "C3",
+        "output_name": "value"
+      }
+    }
+  }
+}

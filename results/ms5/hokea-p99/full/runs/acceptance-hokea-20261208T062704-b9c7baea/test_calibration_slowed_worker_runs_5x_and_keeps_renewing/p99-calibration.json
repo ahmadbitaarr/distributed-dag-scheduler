@@ -1,0 +1,53 @@
+{
+  "settings": {
+    "speculation_enabled": false,
+    "speculation_multiplier": 1.5,
+    "speculation_min_threshold_ns": 200000000,
+    "speculation_fallback_ns": 2000000000,
+    "speculation_min_samples": 3,
+    "speculation_max_live_backups": 2,
+    "max_task_failures": 0,
+    "slow_worker_grace_ns": 300000000,
+    "slow_worker_min_samples": 2,
+    "reclaim_objects": false
+  },
+  "sessions": {
+    "worker-1": "248186ab-873e-4d15-8a4e-753cc51dfdca",
+    "worker-2": "abc017f2-e592-449d-b14b-68fc57cf6c3f"
+  },
+  "run_time_over_delay": {
+    "worker-1": {
+      "count": 4,
+      "median": 5.173866185833333
+    },
+    "worker-2": {
+      "count": 5,
+      "median": 1.11663663
+    }
+  },
+  "per_session": {
+    "worker-1": {
+      "attempts": 4,
+      "backups": 0,
+      "started": 4,
+      "succeeded": 4,
+      "cancelled": 0,
+      "expired": 0,
+      "failed": 0,
+      "renewals": 12,
+      "run_ratios": []
+    },
+    "worker-2": {
+      "attempts": 5,
+      "backups": 0,
+      "started": 5,
+      "succeeded": 5,
+      "cancelled": 0,
+      "expired": 0,
+      "failed": 0,
+      "renewals": 0,
+      "run_ratios": []
+    }
+  },
+  "slow_over_normal": 4.633437634795603
+}

@@ -1,0 +1,22 @@
+{
+  "bytes": 116797,
+  "budget": 900000,
+  "files": [
+    "conftest.py",
+    "payload.json",
+    "pytest.ini",
+    "test_entry.py"
+  ],
+  "source_revision": "6d2a5065e494663ae435ce56c32f9414855b6ef8",
+  "suite": "benchmark",
+  "environment": {
+    "MS2_BACKEND": "hokea",
+    "MS2_HOKEA_RUNTIME": "kubernetes",
+    "MS2_REQUIRE_XFAIL": "0",
+    "MS2_SOURCE_REV": "6d2a5065e494663ae435ce56c32f9414855b6ef8",
+    "MS5_P99": "1",
+    "MS2_HOKEA_SCHEDULER_IMAGE": "ghcr.io/hasanlm23123/dag-scheduler@sha256:9e7e5e8001497ecf8da89cf75f2f39bc02a7940af67b2ab8e1c95bf3445671b3",
+    "MS2_HOKEA_ARTIFACT_STORE_IMAGE": "ghcr.io/hasanlm23123/dag-artifact-store@sha256:d5e7071328046dbb80cef2d23c79fefb0048b6cae3a34f4cb2b31f3e7e04d53c",
+    "MS2_HOKEA_WORKER_IMAGE": "ghcr.io/hasanlm23123/dag-worker@sha256:9d6fdf8737f8e966abef7552ecef046766de45f1b1f7ae5f3fa40451361aded9"
+  }
+}

@@ -1,8 +1,17 @@
-# Distributed DAG Task Scheduler: MS3 Specification
+# Distributed DAG Task Scheduler: MS5 Specification
 
-This specification defines the behavior we require from the MS3 scheduler. It covers the system model, safety and liveness properties, supported failures, and performance measurements. The MS1 statements are reproduced unchanged; the text following each statement describes the implemented MS3 contract.
+This specification defines the behavior we require from the MS5 scheduler: the system model, the safety and liveness properties, the faults we handle, and the performance we measure. The MS1 statements are reproduced unchanged. The text after each statement is the implemented MS5 contract.
 
-For test names and property coverage, see [test-matrix.md](test-matrix.md). For results and observed limitations, see [ms3-progress-report.md](ms3-progress-report.md). The request and event formats are documented in [api.md](api.md) and [evidence.md](evidence.md).
+**What changed since MS3.**
+- **Speculative backups:** two related copies of one task may run at once, but only one success is ever accepted.
+- **Permanent failures:** they now end a job.
+- **Bounded metrics and storage.**
+- **Clarifications Team 1 asked for.** Section 10 lists every change, and [ms5-red-team.md](ms5-red-team.md) answers Team 1 section by section.
+
+**Related documents.**
+- [test-matrix.md](test-matrix.md): which test and which run support each claim.
+- [api.md](api.md): request formats.
+- [evidence.md](evidence.md): event formats.
 
 ## 1. Overview
 
@@ -10,31 +19,65 @@ Original MS1 statement:
 
 "We are building a fault-tolerant distributed task scheduler for a video-processing platform. Each uploaded video creates a directed acyclic graph (DAG) of tasks such as transcoding, thumbnail generation, subtitle generation, and publishing. Some tasks can run in parallel, while others must wait for their dependencies. The system consists of one scheduler and multiple worker nodes. The scheduler tracks dependencies and assigns ready tasks to available workers. Workers execute tasks and report completion. If a worker fails before finishing, the unfinished task can be reassigned. We are not building a full video-sharing platform, authentication, billing, or production-quality video-processing algorithms."
 
-A client submits a JSON manifest containing the tasks of a DAG and their relationships. The scheduler accepts operations from a fixed allowlist. It makes a task ready only after all its dependencies have succeeded and marks the job complete after every task has succeeded.
+**Jobs.** A client submits a JSON manifest that lists the tasks of a DAG and their parents.
+- Operations come from a fixed allowlist.
+- A job has at most 128 tasks and 512 edges.
+- Every task declares at least one output.
 
-The scheduler is one Java 21 process. It checks incoming jobs, tracks which tasks are ready, assigns them in FIFO order, and decides which results to accept. It keeps its state in memory and uses one mutex to protect updates.
+**Scheduler.** One Java 21 process.
+- It validates jobs and makes a task READY when all its parents have succeeded.
+- It assigns READY tasks in FIFO order and decides which results to accept.
+- State is in memory, under one lock.
 
-Workers are Java processes that poll the scheduler over HTTP/JSON. Each worker handles one task at a time: it acknowledges the assignment, runs the operation, uploads the output, and reports the result. Heartbeats keep its assignment active. Workers do not need an inbound port.
+**Workers.** Java processes that poll the scheduler over HTTP/JSON and run one task at a time. For each task a worker:
+1. acknowledges the assignment;
+2. fetches and verifies its inputs;
+3. runs the operation;
+4. uploads its outputs;
+5. reports.
 
-The artifact store is one Java process that serves immutable, content-verified files. The client, either a CLI or the Python harness, submits jobs and retrieves their results. The scheduler also checks outputs in the store.
+Heartbeats keep the assignment alive. Workers need no inbound port.
 
-For the video workload, `inspect` runs first. The two transcodes, thumbnail creation, and fixture-subtitle copy then run in parallel, followed by `publish`, which writes an output manifest. This is a reproducible test workload, not a production media-processing service.
+**Artifact store.** One Java process that stores immutable, content-addressed objects. Clients and workers exchange all data through it, and the scheduler verifies reported outputs there.
 
-The scheduler retains its decision history in memory. This allows tests to inspect the order of scheduling and completion events, but it also limits the length of a run. The memory probe measured about 10 KB retained per completed task. A 128 MiB heap therefore suggests a capacity near 11,000 tasks, not a guaranteed maximum. See the progress report for the probe results.
+**Video workload.**
+1. `inspect` runs first.
+2. Two transcodes, a thumbnail and a fixture-subtitle copy then run in parallel.
+3. `publish` writes an output manifest.
 
-We do not provide scheduler replication, durable scheduler state, or failover. Artifact-store recovery and replication, authentication, authorization, a web interface, priorities, cancellation, deadlines, retry limits, real speech recognition, and production media processing are also outside MS3. We assume workers are honest. The system can execute a task more than once, but it must accept no more than one completion for that task. It does not guarantee exactly-once external side effects.
+This is a reproducible test workload, not a production media service.
+
+**Memory.** The scheduler keeps each run's decision history in memory so tests can check it. This bounds the length of a run:
+- MS5 measured about 12 KB of heap per task, mostly the event log.
+- The scheduler image runs with a 256 MB heap, enough for about 20,000 tasks per scheduler run.
+- At 8,000 tasks the measured peak RSS was 315 MB, within the 512 MiB service limit.
+
+**Out of scope.**
+- Scheduler replication, durable state and failover.
+- Artifact-store recovery and replication.
+- Authentication, authorization, quotas, a web interface, priorities, deadlines, user-initiated cancellation, real speech recognition and production media processing.
+
+Workers are assumed honest. A task may be executed more than once, by a retry or, in MS5, by a deliberate backup copy, but at most one completion is accepted. External side effects are therefore not exactly-once. Operations must be idempotent or write only under their own attempt prefix, as all of ours do.
 
 ## 2. System model
 
-Requests and replies can be lost, delayed, duplicated, or reordered. We assume fair-loss communication: repeated retries eventually get through. Operations that change state carry identifiers, allowing a repeated request to be recognized rather than applied again.
+**Messages.** Requests and replies may be lost, delayed, duplicated or reordered. We assume fair-loss links: repeated retries eventually get through. Every state-changing request carries identifiers, so a repeat is recognized and answered from a saved receipt rather than applied twice.
 
-A worker may crash, restart, pause, run slowly, or lose communication. A restarted worker joins with a new session and cannot reuse its old attempts. The scheduler is assumed to remain running throughout a job's execution. If it restarts, it creates a new, empty run; requests from an earlier run receive `409 STALE_RUN`. The artifact store is assumed to remain available and correct, with published objects staying unchanged.
+**Workers.** A worker may crash, restart, pause, run slowly or lose contact. A restarted worker joins with a new session and cannot reuse its old attempts.
 
-Safety does not require synchronized clocks. The scheduler makes lease decisions using its own monotonic clock. Progress requires a running scheduler and a worker that can reach the scheduler and artifact store long enough to complete an operation.
+**Scheduler.** The scheduler is assumed to stay up during a job. A restart begins a new, empty run, and requests from the old run get `409 STALE_RUN`.
 
-Each assignment has a lease. `LEASE_TIMEOUT_MS` defaults to 5000 ms. The assignment grants the lease; an accepted start acknowledgment and each heartbeat renew it. Workers obtain the lease duration from `/v1/health` and normally wait `lease/5` between heartbeat requests. The wait begins after the previous request finishes, so slow requests reduce the time left for renewal. With prompt requests, the default lease can accommodate three consecutive lost heartbeats, but this is not an unconditional guarantee.
+**Artifact store.** The store is assumed available and correct, and published objects never change. No property relies on synchronized clocks: every lease and timing decision uses the scheduler's monotonic clock.
 
-When an attempt expires, its task goes back to the end of the ready queue. The next assignment gets a higher attempt number. The scheduler checks that number whenever it receives a start, heartbeat, or report. For example, if attempt 1 expires and attempt 2 is assigned, a late report from attempt 1 cannot change the task's state. The scheduler checks expiry both when handling requests and during its periodic scan.
+**Identity and fencing.** Every attempt is identified by (run, job, task, attempt number, worker session). Attempt numbers count per task: the n-th assignment of a task gets attempt number n, whatever ended the previous attempt. The full identity is checked on every start, heartbeat, report and stop confirmation, so the attempt number acts as a fencing token for that task. Two different tasks may both be at attempt 1. A test must compare job and task, not the attempt number alone.
+
+**Leases.**
+- **Grant.** The lease starts when the scheduler **assigns** the attempt, that is, when it answers the claim.
+- **Renewal.** The accepted start and each heartbeat renew it. `LEASE_TIMEOUT_MS` defaults to 5000 ms.
+- **Worker timing.** Workers read the lease from `/v1/health` and must call `start` promptly after the claim. Our worker does so before fetching inputs. Workers send a heartbeat every `lease/5`, measured from the end of the previous heartbeat.
+- **Expiry.** An attempt expires when `LEASE_TIMEOUT_MS` passes with no accepted renewal. The scheduler checks expiry at the start of every command and in a background scan every `LEASE_SCAN_MS`.
+
+**Choosing a lease.** The lease must exceed twice the longest renewal gap expected in the deployment, where the gap is the heartbeat interval plus the heartbeat round trip. Team 1 suggested a 2× rule. Under Team 1's scale of load (8,000 tasks, 160 clients), the measured worst gap at 5 s was 0.38 of the lease, while at 1 s it reached the whole lease and leases were lost. We support 5 s. 2 s is used only in lightly loaded tests, and 1 s is not supported under load.
 
 ## 3. Safety
 
@@ -42,25 +85,86 @@ Original MS1 statement:
 
 "A task will not be marked complete unless successful completion is reported, and a task will not run before its required dependencies finish. Retried tasks will not be recorded as multiple successful completions. These claims are violated if an unfinished task is marked complete, a task runs before its dependencies, or one logical task is recorded as completed multiple times."
 
-The following properties must hold under the fault model in Section 5, even if an attempt expires and its task is run again.
+These properties must hold under the fault model in Section 5, including when attempts expire, fail or race a backup.
 
 ### S1. Completion requires an accepted success report
 
-The scheduler marks a task SUCCEEDED only after accepting a SUCCESS report from the current holder of an unexpired lease. Every reported output must already exist in the artifact store under the attempt's own key prefix, with the specified length, SHA-256, and media type. Silence, expiry, or an existing file is not sufficient. A stale or expired report receives `409 LEASE_EXPIRED` or `409 CONFLICT`.
+**The rule.** The scheduler marks a task SUCCEEDED only when it accepts a SUCCESS report from a **live** copy of that task. A copy is live when it holds an unexpired lease and has not been cancelled or failed. Acceptance requires two things:
+- the copy's start was acknowledged;
+- every declared output exists in the artifact store under that attempt's own key prefix, with the reported length, SHA-256 and media type.
 
-A `task_succeeded` event without an accepted report from the current owner would violate S1. So would success accepted after `lease_expired` for that attempt. The fault tests specifically exercise late reports after lost heartbeats, pauses, and partitions.
+Silence, expiry, an uploaded object or another copy's object are not enough.
+
+**Integrity, not content.** The scheduler verifies integrity, not content. A zero-length object is valid if its descriptor matches. Whether an output is a correct result of the operation is the operation's and the worker's obligation.
+
+**Rejections.**
+- An expired copy gets `409 LEASE_EXPIRED`, for SUCCESS and FAILURE alike.
+- A copy that lost a race gets `409 ATTEMPT_CANCELLED`.
+- Malformed or foreign output descriptors get `400` (`413` for oversize). None of these changes state.
+
+**Violations.**
+- `task_succeeded` without such a report.
+- Success accepted after the copy's `lease_expired`, `attempt_cancelled` or `task_failed`.
+- Acceptance of an object outside the reporting attempt's prefix.
 
 ### S2. Dependencies complete before execution
 
-The scheduler assigns a task only after each parent has an accepted success. A worker begins the operation only after its start is acknowledged and uses the parents' accepted outputs. An assignment before a parent's `task_succeeded`, or a `worker_operation_started` without a matching `task_started` acknowledgment, would violate S2.
+**Assignment.** The scheduler assigns a task, original or backup, only after each parent has an accepted success.
+
+**Release.** The command that accepts a parent's success also records `dependency_satisfied` for each child. In the same atomic step it makes READY any child whose last parent this was, before the reply is sent. No separate propagation scan exists.
+
+**Binding.** A child's assignment binds each input to the exact descriptor of the parent's accepted output: key, length, SHA-256 and media type. The binding is recorded in `task_assigned` and in the snapshot.
+
+**The worker's side.**
+- `start` is idempotent per attempt: a repeat returns the saved receipt.
+- A worker begins the operation only after its start is acknowledged.
+- It verifies each input against its descriptor before use.
+
+That an honest worker computes from those bytes is a worker obligation.
+
+**Violations.**
+- An assignment before a parent's `task_succeeded`.
+- A `worker_operation_started` without a matching acknowledged start.
+- A child bound to any object other than the parent's accepted output.
 
 ### S3. One accepted completion per task
 
-For each logical task `(job_id, task_id)`, the scheduler recognizes at most one active owner and accepts at most one success. If a worker repeats an accepted report, the scheduler returns the saved receipt and records `completion_duplicate`, rather than recording another success. Messages from superseded, failed, or expired attempts cannot change the accepted state. An exact replay of a stored failure receipt is also just a replay. The job is recorded as complete once, after all of its tasks succeed.
+**At most two live copies.** For each logical task `(job_id, task_id)` the scheduler recognizes at most two live copies at once, and only in one form:
+- an ORIGINAL;
+- plus one BACKUP, explicitly marked `backup_of_attempt_no` and assigned to a **different** worker session while the original is live and RUNNING.
 
-Two accepted successes, two owners recognized at the same time, or `job_completed` before all task successes would violate S3. This does not mean only one worker can physically execute the task. An expired worker may still be running while a new attempt starts. Its files use a different attempt prefix, and the scheduler rejects its late report. We check output integrity but do not recompute the worker's result.
+Outside speculation there is at most one live copy, as in MS3.
 
-Tests export scheduler and worker histories for checking by `check_history`. To check saved evidence directly, use `python -m tests.harness.check_evidence <dir>`. The checker verifies the recorded executions, not all possible executions. The precise test mapping for S1-S3 is in [test-matrix.md](test-matrix.md).
+**At most one success.**
+- The first valid SUCCESS report accepted wins, atomically, in one command:
+  - its outputs become the task's accepted outputs;
+  - every other live copy becomes CANCELLED;
+  - the children are released once.
+- An exact replay of an accepted report returns the saved receipt (`200`, same `scheduler_event_seq` and disposition) and records `completion_duplicate`.
+- A replay of a stored failure receipt is also only a replay: it does not requeue the task a second time.
+- Messages from superseded, cancelled, failed or expired copies cannot change accepted state.
+- A job completes once, after all its tasks succeed.
+
+**Violations.**
+- Two accepted successes.
+- A second live copy that is not a marked backup on a different session.
+- A third live copy.
+- Two winners.
+- A child bound to a losing copy's objects.
+- `job_completed` before all task successes.
+
+Physical execution may still repeat: an expired worker may keep running, and a backup runs the same operation. Their files use other attempt prefixes and can never be accepted.
+
+**Checking histories.** Tests export scheduler and worker histories for `check_history`. Saved evidence can be checked with `python -m tests.harness.check_evidence <dir>`. MS3 histories, which have no roles, are checked exactly as before.
+
+### Stopping a losing copy
+
+When a copy is cancelled:
+- Its next heartbeat gets `200 {"disposition":"STOP"}`, on that heartbeat and on every later one.
+- Its start or report gets `409 ATTEMPT_CANCELLED`. This holds even if the stop was never delivered, so a late report is rejected either way.
+- A worker that receives STOP interrupts the operation, terminates any child process, sends no report, and confirms with `POST /v1/attempts/stopped` (idempotent). The confirmation is recorded as `worker_stop_confirmed`.
+
+A stop is delivered within one heartbeat interval of the win. The scheduler never waits for a stop before accepting the winner or releasing children.
 
 ## 4. Liveness
 
@@ -68,19 +172,59 @@ Original MS1 statement:
 
 "If workers remain available, every ready task will eventually be assigned and either complete or be retried after failure. If a worker fails while executing a task, that unfinished task will eventually become available for reassignment. This claim is violated if an unfinished task remains permanently stuck."
 
-MS2 intentionally left recovery from a crashed worker incomplete. MS3 adds leases to address that case. Both liveness properties depend on the availability and timing assumptions in Section 2.
+Both properties rely on the availability and timing assumptions in Section 2.
 
 ### L1. Ready tasks make progress
 
-When a worker can communicate with the scheduler and artifact store, ready tasks are assigned in FIFO order. An attempt eventually succeeds, reports a failure, or loses its lease. Local failures and operations exceeding `OPERATION_TIMEOUT_MS` (default 30 seconds) produce failure reports. Failed or expired tasks return to the queue with a higher attempt number on the next assignment. A slow worker that continues to renew can retain its task.
+**Assignment order.** While a worker can reach the scheduler and store, READY tasks are assigned in FIFO order of `ready_seq`:
+- A job's root tasks enter the queue when the job is accepted.
+- A requeued task enters at the tail.
+- Children released by one acceptance enter in ascending `task_id` order.
 
-A ready task left unassigned despite a polling worker, or an attempt that never ends under these conditions, would violate L1.
+**How an attempt ends.** Each attempt eventually succeeds, reports a failure, loses its lease, or is cancelled because its peer won.
+- Operations that exceed `OPERATION_TIMEOUT_MS` (worker-side, 30 s by default) are interrupted by the worker and reported as a retryable `OPERATION_TIMEOUT` failure. The scheduler has no separate operation timer.
+- A slow worker that keeps renewing keeps its task.
 
-### L2. Work held by failed workers is reassigned
+**Speculation (MS5, when enabled).**
+- **Trigger.** A RUNNING copy that has run longer than its threshold triggers one backup request. The threshold is:
+  - `SPECULATION_MULTIPLIER` × the median run time of recent accepted copies of comparable tasks (same operation, `delay_ms` and `height`);
+  - or `SPECULATION_FALLBACK_MS` with fewer than `SPECULATION_MIN_SAMPLES` samples;
+  - never below `SPECULATION_MIN_MS`.
+- **Assignment.** A backup is assigned only when:
+  - the ready queue is empty;
+  - fewer than `SPECULATION_MAX_BACKUPS` backups are live;
+  - the claimer is a different session not suspected slow.
 
-A worker that crashes, pauses, or stops renewing loses its attempt when the lease expires. The scheduler scans for expiry every `LEASE_SCAN_MS` (default 100 ms), requeues the task, and allows the next available worker to claim it. An unfinished task permanently held by a failed worker violates L2. The bounded-recovery measurement, P-REC, is defined in Section 6.
+  So backups never delay ready work.
+- **Slow sessions.** A session is suspected slow after two or more observed runs whose moving-average run time relative to the median is at least the multiplier. Slowness is inferred: the scheduler never reads a worker's slowdown setting. A suspected-slow session takes a READY task only after it has waited `SPECULATION_SLOW_GRACE_MS`.
 
-Progress is not guaranteed if every worker is unavailable, a partition is permanent, or the scheduler is down. A permanently failing operation will be retried without limit, leaving its job RUNNING. A live worker may also lose its lease when heartbeat requests are delayed. If a link delivers renewals but permanently loses every completion report, the fair-loss assumption is violated and progress may stop.
+**Violations.**
+- A READY task left unassigned while a worker polls.
+- An attempt that never ends under these conditions.
+
+### L2. Failed work is detected and redone
+
+**A worker that goes silent.** A worker that crashes, pauses or stops renewing loses its copy when the lease expires.
+- If the task's other copy is still live, the task stays with it: no requeue, and the backup may be re-requested.
+- Otherwise the task is requeued at the tail and the next claim gets it with a higher attempt number.
+
+**A reported failure** is handled by `retryable` and by peers:
+- **Retryable** (the default, `retryable` absent or `true`): the copy fails. If no peer is live, the task is requeued. With `MAX_TASK_FAILURES=n` (default 0, no cap), the n-th retryable failure fails the task.
+- **Permanent** (`retryable: false`): if a peer copy is live it may still win. Otherwise:
+  - the task becomes FAILED;
+  - the job becomes FAILED (`job_failed`, reason `PERMANENT_FAILURE` or `RETRY_LIMIT`);
+  - every blocked descendant becomes CANCELLED (`task_cancelled`, reason `ANCESTOR_FAILED`).
+- **States.** A job's `state` is always one of `ACCEPTED`, `RUNNING`, `SUCCEEDED` or `FAILED`. Tasks carry `failure_count` and `permanent_failure`.
+
+**Violation.** An unfinished task permanently held by a failed worker.
+
+**When progress is not guaranteed.**
+- Every worker is unavailable.
+- A partition is permanent.
+- The scheduler is down.
+- A link delivers renewals but loses every report (fair loss violated).
+
+A retryable failure that recurs forever retries forever unless `MAX_TASK_FAILURES` is set. A live worker can lose its lease if its renewals are delayed past the lease; Section 2 explains how to choose the lease.
 
 ## 5. Fault model
 
@@ -88,18 +232,23 @@ Original MS1 statement:
 
 "The system will handle worker crashes, worker restarts, temporary worker unavailability, and delayed or lost communication. Byzantine or malicious worker behavior is outside the scope of the project. These failures will be tested by stopping workers and introducing communication problems during active jobs."
 
-The covered failures are worker crashes, restarts, pauses, slow execution, and temporary worker-to-scheduler communication problems. Crash tests stop workers after a claim, during execution, after upload, and after reporting. The scheduler reassigns unfinished work after expiry, and results from old attempts cannot be accepted. A restarted worker gets a new session.
+**Covered faults.** Worker crashes, restarts, pauses, slow execution (including a worker that runs every operation 5× slower but heartbeats normally), and temporary worker-to-scheduler communication problems.
+- Crash tests stop workers after the claim, during execution, after upload and after reporting.
+- Lost, delayed, duplicated and reordered messages are injected by a per-worker proxy. Workers retry with the same identifiers and receive saved receipts.
+- A client may resubmit the same job ID with an identical manifest. Reusing the ID with different contents gets `409`.
 
-For lost, delayed, duplicated, or reordered messages, workers retry with the same request identifiers and use stored receipts where applicable. A short pause or partition need not cause expiry if the worker renews in time. A client can also retry the same job ID and identical manifest; reusing the ID with different contents returns `409`.
+**How faults are injected.**
+- Locally: SIGKILL, SIGSTOP/SIGCONT and Docker kill/pause.
+- On the course cluster: forced Pod deletion. Kubernetes has no pause, so cluster tests that need silence delete the Pod instead.
+- Also: test-only worker stall points, the slowdown setting and the message proxy.
 
-The harness uses SIGKILL, SIGSTOP/SIGCONT, Docker kill/pause, forced pod deletion on the course cluster, test-only worker stall points, and a per-worker proxy for message faults. It records the injected fault alongside each run's history. See [test-matrix.md](test-matrix.md) for the individual scenarios.
+The injected fault is recorded next to each history, so evidence can tell a crash from a pause or a partition even though the scheduler cannot (all three produce `lease_expired`).
 
-These cases are not covered by the recovery guarantee:
-
-- Scheduler crashes or restarts. A new run starts with empty state, and old-run requests receive `409 STALE_RUN`. The tests check stale-run rejection, not durable recovery.
-- Artifact-store crashes or data loss. Temporary unavailability is partly handled: submissions return `503` without acceptance and unverifiable success reports can be retried. The store itself is not recovered.
-- Injected partitions involving the artifact store. Its availability and correctness remain assumptions; short outages may be absorbed by retries.
-- Malicious or Byzantine workers, forged identities, false computations, and clock tampering.
+**Not covered by the recovery guarantee.**
+- Scheduler crashes or restarts. A new run starts empty, and old-run requests get `409 STALE_RUN`.
+- Artifact-store crashes or data loss. A temporary outage gives `503` with nothing accepted, and reports that cannot be verified may be retried.
+- Partitions involving the artifact store.
+- Malicious workers or clients: forged identities, false computations, clock tampering, or filling the store with unauthenticated uploads up to its cap.
 
 ## 6. Performance
 
@@ -107,35 +256,103 @@ Original MS1 statement:
 
 "We will measure job completion time, task throughput, scheduling latency, and recovery time after worker failures. Performance will be evaluated by submitting increasing numbers of concurrent DAG-based jobs under normal operation and while intentionally introducing worker failures."
 
-Job completion time runs from acceptance to completion. Throughput counts accepted task successes per second. Scheduling latency is the time from READY to ASSIGNED. Recovery time runs from the lost attempt's last accepted renewal to assignment to a new worker; it includes detection and waiting in the ready queue. It is not measured from the external worker-kill command.
+**Metrics.** All of these are measured on the scheduler's clock and exported in snapshots and events.
+- **Job completion time:** acceptance to completion (`completed_elapsed_ns − accepted_elapsed_ns`).
+- **Throughput:** accepted task successes per second.
+- **Scheduling latency:** READY to ASSIGNED.
+- **Recovery time:** the lost copy's last accepted renewal (`last_alive_elapsed_ns`) to the new copy's assignment (`assigned_elapsed_ns`).
 
-The benchmark runs six-task jobs using 100 ms fixture operations, with four warmup jobs and 24 measured jobs per run. `make bench` runs the MS2 fault-free matrix for W = 1, 2, and 4 workers. `make bench-recovery` fixes W = 4 and runs at C = 1, 4, and 16 concurrent jobs, comparing fault-free deployments with runs that kill and replace busy workers. Each service is limited to one CPU and 512 MiB.
-
-Load is set by C, W and task duration. In the MS2 fault-free matrix, throughput grew with W, about 4.2 tasks/s per one-slot worker; at C = 16 with four workers we could not tell what limited throughput (progress report, Section E). The scheduler's own load grows with W even when there is no work: every request takes its single mutex, each idle worker claims every `POLL_INTERVAL_MS`, and each busy worker renews once a second. A large enough fleet would therefore saturate the scheduler, but we have not measured where. There is no admission control: work beyond capacity waits in the FIFO ready queue and job time grows, up to the memory estimate in Section 1.
+`GET /v1/metrics` reports counters, gauges and p50/p95/p99 summaries computed from bounded windows (the last 10,000 samples). The copy taken under the lock is bounded, and percentiles are computed outside it. The cost of a metrics request no longer grows with history.
 
 ### P-REC. Bounded recovery with an idle worker
 
-An attempt must not expire before `LEASE_TIMEOUT_MS` has passed since its last accepted renewal. With an idle worker polling, reassignment must happen within `LEASE_TIMEOUT_MS` plus two seconds. Without an idle worker, queueing adds delay. The bound does not cover arbitrary network delays or scheduler pauses.
+**The bound.** An attempt must not expire before `LEASE_TIMEOUT_MS` has passed since its last accepted renewal. With an idle worker polling, reassignment must happen within `LEASE_TIMEOUT_MS + 2 s` of that renewal, measured with both timestamps above.
 
-The measurements, incomplete run, and hardware limitations are reported in [Section E of the progress report](ms3-progress-report.md#e-recovery-benchmarks). Raw results are in `results/ms3-logs/recovery-benchmark/`.
+**Why it holds.** Expiry is applied on every command, so an idle worker's claim detects an overdue lease even if the background scan runs late. `LEASE_SCAN_MS` is a nominal timer interval, not a real-time bound.
+
+**Exclusions.** The bound does not cover scheduler pauses (the process not being scheduled), arbitrary network delay, or the case with no idle worker, where queueing adds delay.
+
+### P-TWIST. Job-completion tail with one slow worker (MS5)
+
+**The target.** With ten one-slot workers, of which one runs every operation 5× slower while heartbeating normally, the p99 of job completion time may be at most 1.25 times the p99 of the same workload on ten healthy workers.
+
+**Method.**
+- **Fleets.** Same workload, same offered load, same resources, same speculation settings. Fresh services for each fleet.
+- **Workload.** A seeded open-loop mix of chains and fork/joins.
+- **Trials.** Three paired trials of 100 measured jobs per fleet, in alternating order.
+- **p99.** Nearest-rank (rank ⌈0.99·n⌉, from 1). The ratio is compared before rounding.
+- **Validity.** Any missing, failed, duplicated or timed-out job invalidates the comparison. A calibration run with speculation off must confirm the slowdown. The slow worker must be shown to receive work.
+
+The test and the measured result are in [test-matrix.md](test-matrix.md) and the report.
+
+**Saturation.** At Team 1's scale (8,000 tasks, 150 protocol clients plus 10 metrics pollers, 2 s tasks) one local run finished in 110–113 s against a 108 s ideal. There is no admission control: work beyond capacity waits in the FIFO queue, up to the memory bound in Section 1.
 
 ## 7. Configuration that changes behavior
 
-- `LEASE_TIMEOUT_MS` (scheduler, 5000 ms): maximum time without a renewal.
-- `LEASE_SCAN_MS` (scheduler, 100 ms): background expiry-scan interval.
-- `HEARTBEAT_INTERVAL_MS` (worker, lease/5 from `/v1/health`): heartbeat spacing.
-- `POLL_INTERVAL_MS` (worker, 100 ms): interval between idle claims.
-- `OPERATION_TIMEOUT_MS` (worker, 30000 ms): operation timeout before failure.
-- `ENABLE_TEST_HOOKS` (worker, false): test-only stall and failure controls; leave disabled outside tests.
+| Setting | Where | Default | Meaning |
+|---|---|---|---|
+| `LEASE_TIMEOUT_MS` | scheduler | 5000 | Longest time without a renewal; see Section 2 for choosing it |
+| `LEASE_SCAN_MS` | scheduler | 100 | Background expiry and straggler scan |
+| `SPECULATION_ENABLED` | scheduler | false | Backups on or off (MS3 behavior when off) |
+| `SPECULATION_MULTIPLIER` | scheduler | 1.5 | Threshold = multiplier × median comparable run time |
+| `SPECULATION_MIN_SAMPLES` | scheduler | 3 | Samples needed before the median is used |
+| `SPECULATION_FALLBACK_MS` | scheduler | 2000 | Threshold without history |
+| `SPECULATION_MIN_MS` | scheduler | 200 | Floor for any threshold |
+| `SPECULATION_MAX_BACKUPS` | scheduler | 2 | Live backups at once |
+| `SPECULATION_SLOW_GRACE_MS` | scheduler | 300 | How long a READY task waits before a suspected-slow session may take it (0 = off) |
+| `MAX_TASK_FAILURES` | scheduler | 0 | Cap on retryable failures per task (0 = no cap) |
+| `RECLAIM_OBJECTS` | scheduler | false | Delete objects of copies that can never be accepted |
+| `MAX_STORE_BYTES` | store | 0 | Cap on stored plus in-flight bytes (0 = no cap); `507 STORE_FULL` beyond it |
+| `HEARTBEAT_INTERVAL_MS` | worker | lease/5 | Heartbeat spacing |
+| `POLL_INTERVAL_MS` | worker | 100 | Idle claim interval |
+| `OPERATION_TIMEOUT_MS` | worker | 30000 | Worker-side operation timeout |
+| `WORKER_SLOWDOWN` | worker | 1 | Experiment only: each operation takes this many times as long; heartbeats are unaffected |
+| `ENABLE_TEST_HOOKS` | worker | false | Test-only stall and failure controls |
 
-## 8. Resources and replication
+**Effective settings.** The scheduler reports its effective settings in `GET /v1/health` (`settings`, `scan_interval_ms`), and the test fixture records them with each run.
 
-`make test` runs the container-based test suite. The host needs Docker, `make`, and a POSIX shell; the container supplies the language tools. The reference benchmark host was a Windows 11 laptop with 12 CPUs, 16 GB RAM, Docker Desktop 27.1.1, and a Linux VM capped at 3 GB. Compose services were limited to one CPU and 512 MiB each. The smoke test, the functional workload and both worker-crash tests also run on the course Hokea cluster; see `deploy/hokea/README.md`.
+**Settings used in the runs.** MS5 tests and the benchmark run with `SPECULATION_ENABLED=true`. The storage cases also use `RECLAIM_OBJECTS=true` and a private `MAX_STORE_BYTES`. The images default to MS3 behavior, so MS3 tests are unchanged.
 
-The repository contains a five-task arithmetic DAG (expected result 22), a six-task benchmark DAG (expected result 9), and a reproducible ten-second 1280 x 720 synthetic video with fixture subtitles.
+## 8. Storage
 
-## 9. Changes since MS2
+**Objects.** Objects are immutable and verified by SHA-256 on upload and download.
+- Source inputs live under `inputs/…`.
+- Attempt outputs live under `runs/<run>/jobs/<job>/tasks/<task>/attempts/<n>/…`.
 
-MS3 replaces the intentionally broken worker-crash recovery behavior with leases, heartbeats at `POST /v1/attempts/heartbeat`, command-time expiry checks, and a periodic scan. Expired attempts cannot report success. The original MS2 crash-reassignment test is now expected to pass.
+**Leases are not checked by the store.** The store does not consult scheduler state, so a stale worker can still upload under its own old prefix. Such an object can never be accepted or consumed, because consumers receive only the descriptors of accepted outputs.
 
-We also clarified S1 to require a current lease holder, distinguished S3's single accepted completion from repeated execution, and made the tested fault model and recovery bound explicit. After the first MS3 submission we fixed the Hokea adapter, which had rejected the course runner's Hokea build, and added the crash test requested in the MS2 feedback; both crash tests also pass on the course cluster. The results are in the progress report; the exact tests are in the test matrix.
+**Reclaim.** With `RECLAIM_OBJECTS=true` the scheduler deletes the declared outputs of cancelled, expired and failed copies. It deletes them again after a stop is confirmed. It never deletes accepted outputs or inputs, and the store refuses `DELETE` outside `runs/` (`403`).
+
+**Cap.** With `MAX_STORE_BYTES` the store refuses an upload that would exceed the cap with `507 STORE_FULL`, stating the bytes requested and available, before storing anything.
+
+**Limits.** Objects uploaded after the last reclaim pass remain until removed by an operator. `inputs/` objects are never removed automatically.
+
+## 9. Resources and replication
+
+**Local suite.** `make test` builds and runs the JUnit tests and every pytest suite in a Linux container. The host needs Docker, `make` and a POSIX shell. Expected skips are listed in the README.
+
+**Services.** Each service is limited to one CPU and 512 MiB. The scheduler image uses a 256 MB heap; the store and workers use 128 MB.
+
+**Course cluster.** The deployment and the `core` and `benchmark` suites are described in `deploy/hokea/README.md`.
+
+**Workloads.** The repository contains:
+- a five-task arithmetic DAG (result 22);
+- a six-task benchmark DAG (result 9);
+- the seeded chain and fork/join generator for the MS5 benchmark;
+- a reproducible ten-second 1280×720 synthetic video with fixture subtitles.
+
+## 10. Changes since MS3
+
+- **S1** now names the live-copy condition, integrity-versus-content checking, and the rejection codes (`LEASE_EXPIRED` for both report types, `ATTEMPT_CANCELLED`, `400`/`413`).
+- **S2** states atomic child release (no propagation scan), exact input binding and `start` idempotency.
+- **S3** allows two explicitly related copies with one accepted success, defines the winner and the stop, and keeps the distinction between repeated execution and a single accepted result.
+- **L1** adds speculation, the ready-order tie-break and the worker-side operation timeout.
+- **L2** adds surviving copies, permanent failure, the optional retry cap and terminal job states.
+- **Section 2** defines identity and fencing per task, when the lease starts, and how to choose a lease.
+- **P-REC** states that both timestamps are scheduler timestamps and that expiry is checked on every command.
+- **P-TWIST** is new.
+- **Metrics** are bounded and computed outside the lock.
+- **The store** is capped and reclaims non-accepted copies.
+- **The scheduler heap** is 256 MB.
+
+These changes respond to the plot twist and to Team 1's report; see [ms5-red-team.md](ms5-red-team.md).

@@ -1,0 +1,6 @@
+source: clean git archive of 6d2a5065e494663ae435ce56c32f9414855b6ef8
+image: dag-ms2/harness:0.2.0, built from deploy/harness/Dockerfile
+command (make test, from Git Bash on Windows): docker run --rm -e MS2_SOURCE_REV=<rev> -e MS2_RUN_LABEL=make-test-6d2a506-20261208T063421Z -v <export>:/work -v dag-ms2-m2:/root/.m2 dag-ms2/harness:0.2.0 sh /work/deploy/harness/in-container.sh
+  This is the image and script that make test and deploy/harness/run.sh use. The default command is: mvn -B -q verify && MS2_REQUIRE_XFAIL=0 pytest
+command (JUnit count): the same container with sh -c 'mvn -B verify'
+result: mvn verify passed 109 JUnit tests; pytest 142 passed, 2 skipped, 0 failed, exit 0

@@ -1,18 +1,48 @@
-# Distributed DAG Task Scheduler (CS4094, MS3)
+# Distributed DAG Task Scheduler (CS4094, MS5)
 
-We built this scheduler to run DAGs of video-processing tasks. One scheduler tracks dependencies and assigns ready work to workers that poll it. Workers exchange inputs and outputs through an immutable artifact store. MS3 adds leases: if a worker crashes or stops renewing, its unfinished task returns to the queue and another worker can take it. The scheduler rejects the expired attempt's later messages.
+We built this scheduler to run DAGs of video-processing tasks:
+- One scheduler tracks dependencies and assigns ready work to workers that poll it.
+- Workers exchange inputs and outputs through an immutable artifact store.
+- MS3 added leases, so a crashed or silent worker's task is reassigned.
+
+MS5 adds four things:
+- **Speculative backups.** When a task runs far longer than comparable tasks, a second copy starts on another worker. The first valid success wins, and the losing copy is told to stop.
+- **Terminal failures.** A permanent failure ends the job.
+- **Bounded metrics and storage.**
+- **Responses to every finding of Team 1's red-team report.**
+
+## Start here
 
 | Read this | For |
 |---|---|
-| [docs/specification.md](docs/specification.md) | What the system guarantees (safety, liveness, fault model, performance) and how to falsify each claim |
-| [docs/test-matrix.md](docs/test-matrix.md) | Which test validates which property, and how to add tests |
-| [docs/ms3-progress-report.md](docs/ms3-progress-report.md) | Changes since MS2, design choices, test and benchmark results, known limitations |
+| [docs/ms5-report.md](docs/ms5-report.md) | The MS5 report: design, plot twist and p99 result, Team 1 responses, limitations |
+| [docs/specification.md](docs/specification.md) | What the system guarantees and how each claim could be falsified |
+| [docs/test-matrix.md](docs/test-matrix.md) | Which test and which run support each claim |
+| [docs/ms5-red-team.md](docs/ms5-red-team.md) | Team 1's findings, one by one, with our response and evidence |
 | [docs/api.md](docs/api.md), [docs/evidence.md](docs/evidence.md) | Wire contract; event schema and the history checker |
-| [results/ms3-logs/](results/ms3-logs/) | Run logs and evidence for every test in the submitted run |
+| [results/ms5/](results/ms5/) | The MS5 runs: local suite, course cluster, benchmark |
 
-## Quick start: run the whole test suite with one command
+## Repository layout
 
-You need Docker with the Compose plugin, `make` and a POSIX shell. The pinned Linux harness container supplies the language tools, so you do not need Java or Python installed on the host for `make test`.
+| Path | Contents |
+|---|---|
+| `protocol/` | Java: wire types, manifest validation, artifact client (shared by all services) |
+| `scheduler/` | Java: the scheduler (`SchedulerCore` holds every decision; `SchedulerMain` holds HTTP and the background scan) |
+| `artifact-store/` | Java: the object store |
+| `worker/` | Java: the worker (claim, start, heartbeat, run, upload, report; stops on STOP) |
+| `client/` | Java: a command-line client (upload, submit, status, fetch) |
+| `tests/harness/` | Python: deployment adapters (native processes, Docker Compose, course Hokea), message-fault proxy, history checker |
+| `tests/unit/` | Checker and packaging tests, plus sample MS5 race histories |
+| `tests/integration/` | Service-backed tests: API, workloads, MS5 races (`test_ms5_*`), Team 1 rechecks (`test_ms5_team1.py`) |
+| `tests/faults/` | Crash, pause, restart, message-loss, partition and chaos tests |
+| `tests/benchmark/`, `benchmarks/` | The MS5 p99 benchmark (`test_ms5_p99.py`, `ms5_p99.py`) and the MS2/MS3 benchmarks |
+| `deploy/` | Compose file, test-harness container, Hokea packaging |
+| `workloads/` | The functional DAG and the synthetic video |
+| `docs/`, `results/` | Documents and committed evidence; MS2/MS3 material is kept unchanged as a record |
+
+## Quick start: the whole local suite in one command
+
+You need Docker with the Compose plugin, `make` and a POSIX shell. The Linux harness container supplies Java and Python.
 
 ```bash
 git clone https://github.com/ahmadbitaarr/distributed-dag-scheduler.git
@@ -20,45 +50,80 @@ cd distributed-dag-scheduler
 make test
 ```
 
-Start with `make test`. It builds the harness, compiles the modules, runs 77 JUnit tests, then runs the pytest unit, integration and fault suites. Service-backed tests use real scheduler, artifact-store and worker processes. The final run finished with `105 passed, 2 skipped`; the two skipped tests need a local Hokea install. Allow about 10–15 minutes after image setup; timing depends on the host. The suite permits no expected failures (`MS2_REQUIRE_XFAIL=0`) and writes per-test evidence to `results/latest-tests/<run>/<test>/`.
+**What `make test` does.**
+1. Builds the harness and compiles the modules.
+2. Runs 109 JUnit tests.
+3. Runs every pytest suite against real scheduler, store and worker processes.
 
-On Windows, use Git Bash (`sh deploy/harness/run.sh` is the same as `make test`), and set `git config --global core.longpaths true` before cloning, because some committed evidence paths are long.
+**Expected result.**
+- pytest: 142 passed and 2 skipped, with no failures (our run at `6d2a506`: `results/ms5/local-make-test/`).
+- The two skips are `tests/unit/test_hokea_adapter.py` cases that need the course `hokea` package. They run on the cluster.
+- No failure is expected (`MS2_REQUIRE_XFAIL=0`).
+- Evidence for each test goes to `results/latest-tests/<run>/<test>/`.
+- Allow about 15 minutes.
+
+**On Windows, use Git Bash.**
+- Set `git config --global core.longpaths true` before cloning.
+- `sh deploy/harness/run.sh` is the same as `make test`. If Docker cannot mount the `/c/...` path that Git Bash produces, run it from WSL instead.
+- If image pulls fail with a DNS error inside WSL2, as Team 1 saw, Docker Desktop with the Hyper-V or WSL backend and working DNS is needed. The project itself needs no change.
+- One transient Java client line, `connection closed before all data received`, may appear while the stack starts. It is harmless.
 
 ## Commands
 
 | Command | What it does |
 |---|---|
-| `make test` | Everything: JUnit plus all pytest suites, in the Linux harness container. |
-| `make faults` | Only the fault-injection tests (crash, restart, pause, message loss/delay/duplication, partition, chaos). |
-| `make fault-demo` | Only the original worker-crash reassignment oracle (MS2's intentional failure, passing since MS3). |
-| `make build` | `mvn -B verify` on the host (needs JDK 21 and Maven 3.9). |
-| `make up` / `make demo` / `make down` | Start scheduler, artifact store and `WORKERS` (default 3) workers with Docker Compose; run the functional and video demos against them (outputs in `results/demo/`); stop. |
-| `make bench` | Fault-free benchmark matrix: C ∈ {1,4,16} concurrent jobs × W ∈ {1,2,4} workers × 5 runs. |
-| `make bench-recovery` | Recovery experiment: W = 4, C ∈ {1,4,16}, baseline vs. two worker kills per run, 3 runs each. |
+| `make test` | Everything: JUnit plus all pytest suites, in the Linux harness container |
+| `make faults` | Only the fault-injection tests |
+| `make build` | `mvn -B verify` on the host (needs JDK 21 and Maven 3.9) |
+| `make up` / `make demo` / `make down` | Start the services with Compose; run the functional and video demos; stop |
+| `make bench`, `make bench-recovery` | The MS2/MS3 benchmarks (see the MS3 report) |
 
-For a smaller check, run a subset inside the same harness container:
+To run one file inside the harness container:
 
 ```bash
-sh deploy/harness/run.sh sh -c 'mvn -B -q package -DskipTests && pytest -q tests/faults/test_network_faults.py'
+sh deploy/harness/run.sh sh -c 'mvn -B -q package -DskipTests && pytest -q tests/integration/test_ms5_protocol.py'
 ```
 
 ## Running on the course cluster (Hokea)
 
-The smoke test, the functional workload and both worker-crash tests (crashes are force-deleted pods) also run on the course Hokea cluster, using the public images built from the service code at `6104fa7`, which later revisions do not change. From a Linux or WSL shell with your course kubeconfig and the Hokea CLI from the course lab, using your own team namespace:
+The `core` suite contains every correctness test that can run through Kubernetes. It leaves out:
+- per-link message faults and SIGSTOP pauses (Kubernetes has neither);
+- scheduler restarts;
+- the 1.5 MB video fixture, which exceeds the runner's 900 KB payload.
+
+The `benchmark` suite is the MS5 p99 experiment. From a Linux or WSL shell with your course kubeconfig and the Hokea CLI:
 
 ```bash
-python3 deploy/hokea/package_runner.py --out /tmp/ms3-runner --source-revision "$(git rev-parse HEAD)" \
-  --scheduler-image ghcr.io/ahmadbitaarr/scheduler@sha256:65b2abd2b78746659366406791c157ae756be06de210102bd31afb08ab43ce59 \
-  --artifact-store-image ghcr.io/ahmadbitaarr/artifact-store@sha256:02c9470377e24dcee6fdaa41b339485b04ffc55e72caee1a4f03b6b7ed01bf27 \
-  --worker-image ghcr.io/ahmadbitaarr/worker@sha256:159416cdf9d8310544702787d46744a6e9b26eb5e7535ac4a1a1ecbad23fb6ca
-cd /tmp/ms3-runner && hokea test --namespace team-NN -v
+IMAGES="--scheduler-image ghcr.io/hasanlm23123/dag-scheduler@sha256:9e7e5e8001497ecf8da89cf75f2f39bc02a7940af67b2ab8e1c95bf3445671b3 \
+  --artifact-store-image ghcr.io/hasanlm23123/dag-artifact-store@sha256:d5e7071328046dbb80cef2d23c79fefb0048b6cae3a34f4cb2b31f3e7e04d53c \
+  --worker-image ghcr.io/hasanlm23123/dag-worker@sha256:9d6fdf8737f8e966abef7552ecef046766de45f1b1f7ae5f3fa40451361aded9"
+python3 deploy/hokea/package_runner.py --suite core --out /tmp/ms5-core --source-revision "$(git rev-parse HEAD)" $IMAGES
+cd /tmp/ms5-core && hokea test --namespace team-NN -v           # evidence is copied back to ./runs/
+python3 deploy/hokea/package_runner.py --suite benchmark --out /tmp/ms5-p99 --source-revision "$(git rev-parse HEAD)" $IMAGES
+cd /tmp/ms5-p99 && hokea test --namespace team-NN -v            # add --env MS5_P99_JOBS=20 --env MS5_P99_TRIALS=1 to the packaging step for a pilot
 ```
 
-Expect `4 passed` in about two minutes; Hokea copies each test's evidence back to `./runs/`. Our runs are in `results/ms3-logs/hokea-cluster/`, and adapter details in [deploy/hokea/README.md](deploy/hokea/README.md).
+- The images are public and were built from the service code at `10e0d0e`. Later revisions change only tests, the benchmark, the cluster packaging and documents.
+- `--suite ms3` rebuilds the MS3 four-test package.
+- Our runs are in `results/ms5/hokea-core/` and `results/ms5/hokea-p99/`.
+- Adapter details are in [deploy/hokea/README.md](deploy/hokea/README.md).
 
-## Checking saved evidence
+## Writing a test
 
-You can also check saved evidence without starting services. This needs only standard-library Python:
+A service-backed test takes the `system` fixture (`tests/conftest.py`). The fixture starts a fresh store and scheduler on the selected backend and gives you:
+
+| You get | What it is |
+|---|---|
+| `system.api` | A small HTTP client: `submit`, `status`, `complete`, `claim`, `start`, `heartbeat`, `report`, `put`, `get`, `events` |
+| `system.start_worker(env)` | Starts a real worker with extra environment, such as `WORKER_SLOWDOWN=5` or test hooks |
+| `system.kill_worker(name)`, `system.pause_worker(name)` | Inject faults (pause is native and Compose only) |
+| `system.worker_events(name)` | The worker's structured log |
+
+Build manifests with `tests.harness.api.manifest`, `task` and `binding`. Always identify a claimed task by its `job_id` and `task_id`, not by queue position. End with `check_history(manifest, snapshot, events, worker_events)`, which raises on any safety violation.
+
+To change scheduler settings for one test, set them in the environment before the fixture starts. `tests/integration/test_ms5_team1.py` shows the pattern with its `configured` fixture. The Hokea adapter forwards these settings to the cluster services. Each test's directory also records the scheduler's effective settings (`scheduler-health.json`).
+
+To check saved evidence without starting anything (standard-library Python only):
 
 ```bash
 python3 -m tests.harness.check_evidence results/latest-tests/<run>/*/
@@ -67,72 +132,43 @@ python3 -m tests.harness.check_evidence results/latest-tests/<run>/*/
 ## How the components work together
 
 ```
- client ──submit/status──▶  SCHEDULER (one process, one mutex, in-memory state, leases)
-   │                          ▲   claim / start / heartbeat / report (workers pull; scheduler never calls out)
+ client ──submit/status──▶  SCHEDULER (one process, one lock, in-memory state, leases, backups)
+   │                          ▲   claim / start / heartbeat / report / stopped (workers pull)
    │ upload/fetch             │
-   ▼                        WORKERS (one task each; heartbeat every lease/5)
- ARTIFACT STORE ◀──get inputs / put outputs (immutable, SHA-256 verified, per-attempt keys)
+   ▼                        WORKERS (one task each; heartbeat every lease/5; stop on STOP)
+ ARTIFACT STORE ◀──get inputs / put outputs (immutable, SHA-256 verified, per-attempt keys, capped)
 ```
 
-- **Task states:** BLOCKED → READY → ASSIGNED → RUNNING → SUCCEEDED. An explicit failure or an **expired lease** sends the task back to READY (end of the FIFO queue), and its next attempt gets `attempt_no + 1`.
-- **Attempt states:** ASSIGNED, RUNNING, SUCCEEDED, FAILED, EXPIRED. Any message from an EXPIRED attempt gets `409 LEASE_EXPIRED`.
-- **Ownership** is the tuple `(scheduler_run_id, job_id, task_id, attempt_no, worker_session_id)`. The attempt number is the fencing token, and outputs live under `runs/<run>/jobs/<job>/tasks/<task>/attempts/<n>/`.
+**Task states.**
+- The normal path is BLOCKED → READY → ASSIGNED → RUNNING → SUCCEEDED.
+- A retryable failure or an expired lease sends the task back to READY, at the end of the FIFO queue, unless the task's other copy is still live.
+- A permanent failure ends in FAILED, and the job's blocked descendants become CANCELLED.
+
+**Copies.** A slow RUNNING task may get one BACKUP on another worker. The first accepted success wins, and the other copy becomes CANCELLED: its heartbeats get `STOP` and its reports get `409 ATTEMPT_CANCELLED`.
+
+**Ownership** is `(scheduler_run_id, job_id, task_id, attempt_no, worker_session_id)`. Attempt numbers count per task. Outputs live under `runs/<run>/jobs/<job>/tasks/<task>/attempts/<n>/`.
 
 ## Running the services yourself
 
 ```bash
 mvn -B verify                                   # JDK 21 + Maven 3.9; produces <module>/target/<module>-0.2.0.jar
 PORT=8081 DATA_DIR=.runtime/objects java -jar artifact-store/target/artifact-store-0.2.0.jar
-PORT=8080 ARTIFACT_BASE_URL=http://localhost:8081 java -jar scheduler/target/scheduler-0.2.0.jar
+PORT=8080 ARTIFACT_BASE_URL=http://localhost:8081 SPECULATION_ENABLED=true java -jar scheduler/target/scheduler-0.2.0.jar
 SCHEDULER_URL=http://localhost:8080 ARTIFACT_BASE_URL=http://localhost:8081 java -jar worker/target/worker-0.2.0.jar   # one per worker
 java -jar client/target/client-0.2.0.jar <upload|submit|status|fetch> ...
 ```
 
-Or with Docker Compose (each service capped at 1 CPU / 512 MiB, `restart: "no"`):
+**Example job.**
+1. Run `java -jar client/target/client-0.2.0.jar submit workloads/functional/functional.json`.
+2. Run `status 00000000-0000-4000-8000-000000000001` until it shows `SUCCEEDED`.
+3. Run `fetch '<outputs.result.key>' out.txt`. The file contains `result=22`.
 
-```bash
-docker compose -f deploy/compose/compose.yaml up -d --build --wait scheduler artifact-store
-docker compose -f deploy/compose/compose.yaml run -d --no-deps worker    # add a worker
-docker compose -f deploy/compose/compose.yaml down
-```
-
-| Setting | Service | Default | Meaning |
-|---|---|---|---|
-| `LEASE_TIMEOUT_MS` | scheduler | 5000 | Lease length; recovery time is about this long |
-| `LEASE_SCAN_MS` | scheduler | 100 | Background expiry scan period |
-| `HEARTBEAT_INTERVAL_MS` | worker | lease / 5 | Renewal period (read from `/v1/health` unless set) |
-| `POLL_INTERVAL_MS` | worker | 100 | Idle claim interval |
-| `OPERATION_TIMEOUT_MS` | worker | 30000 | Longer operations fail explicitly and are retried |
-| `ENABLE_TEST_HOOKS` | worker | false | Test-only stall points; never enable in a deployment |
-
-Example job: `java -jar client/target/client-0.2.0.jar submit workloads/functional/functional.json`, then `status 00000000-0000-4000-8000-000000000001` until `SUCCEEDED`, then `fetch '<outputs.result.key>' out.txt` gives `result=22`. The manifest format and operation allowlist are in [docs/api.md](docs/api.md).
-
-## Tests
-
-| Suite | Location | Contents |
-|---|---|---|
-| JUnit | `*/src/test/java` | Wire contract and DAG validation; scheduler state machine; **leases on an injected clock** (`LeaseTest`); artifact store over HTTP. |
-| Unit | `tests/unit/` | History-checker falsification, crash-oracle safeguards, Hokea adapter/packaging. |
-| Integration | `tests/integration/` | API, worker lifecycle, Java client, retries, replays, the functional and video workloads. |
-| Faults | `tests/faults/` | Crashes at every attempt stage, restart, pause, slow tasks, lost/delayed/duplicated messages, partitions, a seeded chaos run, and the crash-reassignment oracle. |
-
-We save the scheduler history, worker logs, snapshots and metrics for each service-backed test. Network tests also save the proxy's fault log. The checker looks for safety violations in those records. The native harness needs POSIX process control, so use Linux/macOS/WSL for direct pytest runs or use `make test`. For tests without the in-process fault proxy, `MS2_BACKEND=compose` runs real containers from host Python.
+Every setting, with defaults, is in [specification §7](docs/specification.md#7-configuration-that-changes-behavior). Speculation, the retry cap, object reclaim and the store cap are all **off by default**, so an MS3 deployment behaves exactly as before.
 
 ## Workloads
 
-- `workloads/functional/`: five-task DAG A=3 → B=7, C=15 → D=22 → `result=22`.
-- `workloads/video/`: a byte-reproducible 10 s 1280×720 synthetic clip and fixture subtitles; DAG inspect → 720p / 360p / thumbnail / subtitles → publish.
+- `workloads/functional/`: the five-task DAG A=3 → B=7, C=15 → D=22 → `result=22`.
+- `workloads/video/`: a byte-reproducible 10 s 1280×720 synthetic clip and fixture subtitles. DAG: inspect → 720p / 360p / thumbnail / subtitles → publish.
+- `benchmarks/ms5_p99.py`: the seeded open-loop mix of chains and fork/joins used for the MS5 p99 benchmark.
 
-## Repository layout
-
-| Path | Contents |
-|---|---|
-| `protocol/`, `scheduler/`, `artifact-store/`, `worker/`, `client/` | Java 21 Maven modules |
-| `tests/harness/` | Deployment adapters (native, Compose, Hokea), fault proxy, history checker, demo driver |
-| `tests/unit`, `tests/integration`, `tests/faults` | pytest suites |
-| `benchmarks/` | `run.py` (fault-free matrix), `recovery.py` (crash experiment), `report.py` |
-| `deploy/` | Compose file, harness container, Hokea adapter |
-| `docs/` | Specification, progress reports, API, evidence schema, test matrix, MS2 architecture and roadmap, step handoffs |
-| `results/` | Committed run logs and evidence (`ms3-logs/`, `handoffs/step-XX/`) |
-
-We kept the MS2 architecture, roadmap, handoffs and report unchanged under `docs/` so reviewers can see how the project developed. The current test results, course-cluster results and benchmark limitations are in the MS3 report. `docs/handoffs/`, `docs/HANDOFF.md`, `docs/PROGRESS.md` and `docs/OPEN_ISSUES.md` are working notes and instructions written for AI coding agents during development, not reviewed documentation.
+The MS2 architecture, roadmap and handoffs and the MS3 reports stay unchanged under `docs/` as a record. `docs/handoffs/`, `docs/HANDOFF.md`, `docs/PROGRESS.md` and `docs/OPEN_ISSUES.md` are working notes, not reviewed documentation.

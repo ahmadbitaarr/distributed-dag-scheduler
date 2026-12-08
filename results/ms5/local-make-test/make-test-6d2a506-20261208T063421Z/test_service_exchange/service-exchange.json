@@ -1,0 +1,45 @@
+{
+  "health": {
+    "scheduler": {
+      "ready": true,
+      "scheduler_run_id": "aa6092eb-47fa-451a-b48a-b51082b2597a",
+      "lease_timeout_ms": 5000,
+      "scan_interval_ms": 100,
+      "settings": {
+        "speculation_enabled": false,
+        "speculation_multiplier": 1.5,
+        "speculation_min_threshold_ns": 200000000,
+        "speculation_fallback_ns": 2000000000,
+        "speculation_min_samples": 3,
+        "speculation_max_live_backups": 2,
+        "max_task_failures": 0,
+        "slow_worker_grace_ns": 300000000,
+        "slow_worker_min_samples": 2,
+        "reclaim_objects": false
+      }
+    },
+    "artifact-store": {
+      "used_bytes": 0,
+      "max_bytes": 0,
+      "objects": 0,
+      "ready": true
+    }
+  },
+  "input": {
+    "key": "inputs/8f3a0920-49e1-444e-a662-f21a82ecba75/input",
+    "length": 1,
+    "sha256": "7902699be42c8a8e46fbbb4501726517e86b22c56a189f7625a6da49081b2451",
+    "media_type": "text/plain"
+  },
+  "worker_session_id": "ef929ab7-acd2-4a2f-9a16-b70d721ca622",
+  "job_id": "367f597c-b774-4ea5-a4de-fe6eb4e877a4",
+  "output": {
+    "key": "runs/aa6092eb-47fa-451a-b48a-b51082b2597a/jobs/367f597c-b774-4ea5-a4de-fe6eb4e877a4/tasks/http-probe/attempts/1/value",
+    "length": 2,
+    "sha256": "4fc82b26aecb47d2868c4efbe3581732a3e7cbcc6c2efb32062c08170a05eeb8",
+    "media_type": "application/json"
+  },
+  "input_bytes": "7",
+  "output_bytes": "11",
+  "history_check": "PASS"
+}

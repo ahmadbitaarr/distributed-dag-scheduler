@@ -1,0 +1,85 @@
+{
+  "scheduler_run_id": "ed645d9e-327e-4684-9b3c-b5f7a42f1599",
+  "job_id": "4b9467ed-d1a1-4396-93aa-eaa8b86140c7",
+  "state": "RUNNING",
+  "accepted_elapsed_ns": 2111902757,
+  "completed_elapsed_ns": null,
+  "duration_ns": null,
+  "tasks": {
+    "X": {
+      "state": "RUNNING",
+      "parents": [],
+      "satisfied_parents": [],
+      "ready_seq": 1,
+      "owner": "9d66fa9a-59ed-4f1b-95d6-a95cdc46b47c",
+      "owners": [
+        "9d66fa9a-59ed-4f1b-95d6-a95cdc46b47c"
+      ],
+      "attempt_no": 1,
+      "attempts": [
+        {
+          "identity": {
+            "scheduler_run_id": "ed645d9e-327e-4684-9b3c-b5f7a42f1599",
+            "job_id": "4b9467ed-d1a1-4396-93aa-eaa8b86140c7",
+            "task_id": "X",
+            "attempt_no": 1,
+            "worker_session_id": "9d66fa9a-59ed-4f1b-95d6-a95cdc46b47c"
+          },
+          "state": "RUNNING",
+          "role": "ORIGINAL",
+          "backup_of_attempt_no": null,
+          "ready_elapsed_ns": 2113964723,
+          "assigned_elapsed_ns": 2192877533,
+          "started_elapsed_ns": 2420967767,
+          "finished_elapsed_ns": null,
+          "start_receipt": {
+            "scheduler_run_id": "ed645d9e-327e-4684-9b3c-b5f7a42f1599",
+            "scheduler_event_seq": 5,
+            "disposition": "ACCEPTED"
+          },
+          "report_receipt": null,
+          "report_ack": null,
+          "last_alive_elapsed_ns": 2420970795,
+          "lease_deadline_elapsed_ns": 7420970795,
+          "lease_renewals": 0,
+          "output_prefix": "runs/ed645d9e-327e-4684-9b3c-b5f7a42f1599/jobs/4b9467ed-d1a1-4396-93aa-eaa8b86140c7/tasks/X/attempts/1/",
+          "inputs": {},
+          "cancelled_by_attempt_no": null,
+          "stop_first_sent_elapsed_ns": null,
+          "stop_deliveries": 0,
+          "stop_confirmation": null
+        }
+      ],
+      "outputs": null,
+      "winner_attempt_no": null,
+      "failure_count": 0,
+      "permanent_failure": false,
+      "speculation": null
+    },
+    "Y": {
+      "state": "BLOCKED",
+      "parents": [
+        "X"
+      ],
+      "satisfied_parents": [],
+      "ready_seq": 0,
+      "owner": null,
+      "owners": [],
+      "attempt_no": 0,
+      "attempts": [],
+      "outputs": null,
+      "winner_attempt_no": null,
+      "failure_count": 0,
+      "permanent_failure": false,
+      "speculation": null
+    }
+  },
+  "counts": {
+    "BLOCKED": 1,
+    "RUNNING": 1
+  },
+  "outputs": {},
+  "snapshot_event_seq": 5,
+  "failed_elapsed_ns": null,
+  "failed_task_id": null
+}

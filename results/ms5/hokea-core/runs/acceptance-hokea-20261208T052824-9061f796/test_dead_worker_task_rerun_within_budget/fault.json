@@ -1,0 +1,29 @@
+{
+  "worker": "worker-1",
+  "hokea_reference_revision": "427b94634b1736ba8e59d4977836162aa58bd2cb",
+  "runtime": "kubernetes",
+  "node": "hokea-ms2-cc1b1634b1-worker-1-node1",
+  "node_index": 1,
+  "old_instance_id": "1c48d328-3b23-4c78-b101-ce9878e691ae",
+  "worker_session_id": "108054dc-2d0d-47a1-a070-2da8838d56fe",
+  "hard_kill_requested": true,
+  "kill_completed": true,
+  "old_instance_running": false,
+  "automatic_restart_observed": false,
+  "mechanism": "force_pod_deletion",
+  "death_observation": {
+    "instance_id": null,
+    "running": false,
+    "gone": true
+  },
+  "victim": "worker-1",
+  "survivor": "worker-2",
+  "x_identity": {
+    "scheduler_run_id": "d153d907-540a-4c3f-ae2a-3f3cae518217",
+    "job_id": "83428e8b-2a88-431f-8a68-9c7e8a571209",
+    "task_id": "X",
+    "attempt_no": 1,
+    "worker_session_id": "108054dc-2d0d-47a1-a070-2da8838d56fe"
+  },
+  "kill_confirmed_elapsed_ns": 9568709800
+}

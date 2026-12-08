@@ -1,0 +1,74 @@
+{
+  "target_ratio": 1.25,
+  "rule": "nearest rank ceil(0.99 n); ratio = slow p99 / healthy p99, unrounded",
+  "pairs": [
+    {
+      "trial": 1,
+      "order": [
+        0,
+        1
+      ],
+      "healthy": {
+        "count": 100,
+        "p99_ns": 3623801528,
+        "p50_ns": 2490703292
+      },
+      "slow": {
+        "count": 100,
+        "p99_ns": 4657359741,
+        "p50_ns": 2487303722
+      },
+      "ratio": 1.2852138024155058
+    },
+    {
+      "trial": 2,
+      "order": [
+        3,
+        2
+      ],
+      "healthy": {
+        "count": 100,
+        "p99_ns": 3728043414,
+        "p50_ns": 2443468516
+      },
+      "slow": {
+        "count": 100,
+        "p99_ns": 3700952417,
+        "p50_ns": 2445493596
+      },
+      "ratio": 0.9927331862879427
+    },
+    {
+      "trial": 3,
+      "order": [
+        4,
+        5
+      ],
+      "healthy": {
+        "count": 100,
+        "p99_ns": 3420889632,
+        "p50_ns": 2426571769
+      },
+      "slow": {
+        "count": 100,
+        "p99_ns": 3418747533,
+        "p50_ns": 2473508890
+      },
+      "ratio": 0.9993738181495356
+    }
+  ],
+  "pooled": {
+    "healthy": {
+      "count": 300,
+      "p99_ns": 3690779608
+    },
+    "slow": {
+      "count": 300,
+      "p99_ns": 3705659358
+    },
+    "ratio": 1.004031600794517
+  },
+  "problems": [],
+  "valid": true,
+  "passed": true
+}

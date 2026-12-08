@@ -1,0 +1,196 @@
+{
+  "removed_runtime": [
+    "test_calibration_slowed_worker_runs_5x_and_keeps_renewing/runtime",
+    "test_fleet[trial1-healthy]/runtime",
+    "test_fleet[trial1-slow]/runtime"
+  ],
+  "removed_duplicates": [
+    {
+      "path": "test_calibration_slowed_worker_runs_5x_and_keeps_renewing/hokea/artifact-store/events/node-1.raw",
+      "identical_to": "test_calibration_slowed_worker_runs_5x_and_keeps_renewing/artifact-store.jsonl",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "test_calibration_slowed_worker_runs_5x_and_keeps_renewing/hokea/scheduler/events/node-1.raw",
+      "identical_to": "test_calibration_slowed_worker_runs_5x_and_keeps_renewing/scheduler.jsonl",
+      "bytes": 43370,
+      "sha256": "ed409862828e7a55c94615c882db8f929e7321e6a73cacf351213b1fa65b8181"
+    },
+    {
+      "path": "test_fleet[trial1-healthy]/hokea/artifact-store/events/node-1.raw",
+      "identical_to": "test_fleet[trial1-healthy]/artifact-store.jsonl",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "test_fleet[trial1-healthy]/hokea/scheduler/events/node-1.raw",
+      "identical_to": "test_fleet[trial1-healthy]/scheduler.jsonl",
+      "bytes": 664903,
+      "sha256": "2d770c56ceb3eeedc4b7d7cf8895c28c11485495742113c8e87fc0e68a457c19"
+    },
+    {
+      "path": "test_fleet[trial1-healthy]/hokea/worker-3/events/node-1.raw",
+      "identical_to": "test_fleet[trial1-healthy]/worker-3.jsonl",
+      "bytes": 604032,
+      "sha256": "5c07ba138e903a713a5ad88b58de2ef441c732d6bee640be2f89ef1ca3d01095"
+    },
+    {
+      "path": "test_fleet[trial1-slow]/hokea/artifact-store/events/node-1.raw",
+      "identical_to": "test_fleet[trial1-slow]/artifact-store.jsonl",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "test_fleet[trial1-slow]/hokea/scheduler/events/node-1.raw",
+      "identical_to": "test_fleet[trial1-slow]/scheduler.jsonl",
+      "bytes": 679288,
+      "sha256": "44e1410f89179daee15f19f65adee2744bcbe72b2e2ea33abda8ff39504c325f"
+    },
+    {
+      "path": "test_fleet[trial1-slow]/hokea/worker-1/events/node-1.raw",
+      "identical_to": "test_fleet[trial1-slow]/worker-1.jsonl",
+      "bytes": 622711,
+      "sha256": "d243b0004ad830b4b4d350c31da8ce6810d875bc41206cade1e079d653cc04ae"
+    },
+    {
+      "path": "test_fleet[trial1-slow]/hokea/worker-2/events/node-1.raw",
+      "identical_to": "test_fleet[trial1-slow]/worker-2.jsonl",
+      "bytes": 610783,
+      "sha256": "51ed0a22fba9a0d4904eb45f581cfe5c62d7703be5b9d1a620cc42e472d42e96"
+    },
+    {
+      "path": "test_fleet[trial1-slow]/hokea/worker-5/events/node-1.raw",
+      "identical_to": "test_fleet[trial1-slow]/worker-5.jsonl",
+      "bytes": 542183,
+      "sha256": "29e0bd28b267a7f281151a3f0970e497fa5f6bcc659bfb9669052e0809d37585"
+    }
+  ],
+  "gzipped": [
+    {
+      "path": "test_calibration_slowed_worker_runs_5x_and_keeps_renewing/worker-1.jsonl",
+      "bytes": 34849,
+      "sha256": "898eb7d47395254c9386f6f643aa0890f255ee6a2b806ae73f44c0c5d8e2c2cf"
+    },
+    {
+      "path": "test_calibration_slowed_worker_runs_5x_and_keeps_renewing/worker-2.jsonl",
+      "bytes": 14294,
+      "sha256": "532a3f4f6dfff3f9fa2c10e9b90f012760fa0b35eb33cc1f041ddeb69391ef2c"
+    },
+    {
+      "path": "test_calibration_slowed_worker_runs_5x_and_keeps_renewing/scheduler.jsonl",
+      "bytes": 43370,
+      "sha256": "ed409862828e7a55c94615c882db8f929e7321e6a73cacf351213b1fa65b8181"
+    },
+    {
+      "path": "test_fleet[trial1-healthy]/worker-1.jsonl",
+      "bytes": 642754,
+      "sha256": "7c04e29cea43a78ea1fd139c4c94537e4e9b5b6fa820b74567f868eef4c053dc"
+    },
+    {
+      "path": "test_fleet[trial1-healthy]/worker-10.jsonl",
+      "bytes": 207461,
+      "sha256": "29284d37e922798a2a5c051674899fe41adb5a873f779a63f012a95d39d11776"
+    },
+    {
+      "path": "test_fleet[trial1-healthy]/worker-2.jsonl",
+      "bytes": 615635,
+      "sha256": "fa0944d52dbd551655eb1355b1626db0a271ce9166de1ea18e539233efc5c86e"
+    },
+    {
+      "path": "test_fleet[trial1-healthy]/worker-3.jsonl",
+      "bytes": 604032,
+      "sha256": "5c07ba138e903a713a5ad88b58de2ef441c732d6bee640be2f89ef1ca3d01095"
+    },
+    {
+      "path": "test_fleet[trial1-healthy]/worker-4.jsonl",
+      "bytes": 574146,
+      "sha256": "17369cb311e4e78344d71950da5218356537df63bd6a93604b4212dfb83c5042"
+    },
+    {
+      "path": "test_fleet[trial1-healthy]/worker-5.jsonl",
+      "bytes": 542476,
+      "sha256": "cd2da7e56c3de4f2e4a431db19207cd9d5dc51d64e2ffde06160bc0ce2e81175"
+    },
+    {
+      "path": "test_fleet[trial1-healthy]/worker-6.jsonl",
+      "bytes": 502632,
+      "sha256": "39a16267d62c1f2e32adf386461f6272f99859cf87daf99fc2d9cf6a3b95e4d4"
+    },
+    {
+      "path": "test_fleet[trial1-healthy]/worker-7.jsonl",
+      "bytes": 451260,
+      "sha256": "341d912944bd35c39a64c2ee3612321ac3c64da095eb5a4167ac8c8f3fb4e9b2"
+    },
+    {
+      "path": "test_fleet[trial1-healthy]/worker-8.jsonl",
+      "bytes": 383862,
+      "sha256": "229e4eecebd405aae6f7aad57571c323476df66c5cdcc65655ec0df817f48def"
+    },
+    {
+      "path": "test_fleet[trial1-healthy]/worker-9.jsonl",
+      "bytes": 307270,
+      "sha256": "742366abf8fb9633a10470bc3797f61a15dc50e079d340106e8e1b781aa3d327"
+    },
+    {
+      "path": "test_fleet[trial1-healthy]/scheduler.jsonl",
+      "bytes": 664903,
+      "sha256": "2d770c56ceb3eeedc4b7d7cf8895c28c11485495742113c8e87fc0e68a457c19"
+    },
+    {
+      "path": "test_fleet[trial1-slow]/worker-1.jsonl",
+      "bytes": 622711,
+      "sha256": "d243b0004ad830b4b4d350c31da8ce6810d875bc41206cade1e079d653cc04ae"
+    },
+    {
+      "path": "test_fleet[trial1-slow]/worker-10.jsonl",
+      "bytes": 204537,
+      "sha256": "9a32ad4dddda1dd070b471374eef252fda9241c66dcd5fc29562711fafdaa500"
+    },
+    {
+      "path": "test_fleet[trial1-slow]/worker-2.jsonl",
+      "bytes": 610783,
+      "sha256": "51ed0a22fba9a0d4904eb45f581cfe5c62d7703be5b9d1a620cc42e472d42e96"
+    },
+    {
+      "path": "test_fleet[trial1-slow]/worker-3.jsonl",
+      "bytes": 600124,
+      "sha256": "9640aa590bde9a5bc5ef293edc3c54705e9c366e2b19cdae5a03e81a4ded7f57"
+    },
+    {
+      "path": "test_fleet[trial1-slow]/worker-4.jsonl",
+      "bytes": 571726,
+      "sha256": "9170bf7a6fe7c701e6b2c0b2e757330f046113c35545b93c4b4caaa3ccf75e73"
+    },
+    {
+      "path": "test_fleet[trial1-slow]/worker-5.jsonl",
+      "bytes": 542183,
+      "sha256": "29e0bd28b267a7f281151a3f0970e497fa5f6bcc659bfb9669052e0809d37585"
+    },
+    {
+      "path": "test_fleet[trial1-slow]/worker-6.jsonl",
+      "bytes": 495303,
+      "sha256": "c4c10d4e7baccc79fd15acc7adfd80d40cd79c0a3420b85507c42eb1d7d89bbb"
+    },
+    {
+      "path": "test_fleet[trial1-slow]/worker-7.jsonl",
+      "bytes": 442444,
+      "sha256": "a08d2fd28bc3adf53c022b9bc992e2a8f724e8f4db1f48070d1ee920b28c1cd2"
+    },
+    {
+      "path": "test_fleet[trial1-slow]/worker-8.jsonl",
+      "bytes": 382075,
+      "sha256": "f150231740418ab643ee4ecbf818fcf29fd784501ff64b6e1b595417987be287"
+    },
+    {
+      "path": "test_fleet[trial1-slow]/worker-9.jsonl",
+      "bytes": 297786,
+      "sha256": "da40f6e1e4ceb16511e1f25ff197ce08cac78f799b3135af24cc7f799d012535"
+    },
+    {
+      "path": "test_fleet[trial1-slow]/scheduler.jsonl",
+      "bytes": 679288,
+      "sha256": "44e1410f89179daee15f19f65adee2744bcbe72b2e2ea33abda8ff39504c325f"
+    }
+  ]
+}

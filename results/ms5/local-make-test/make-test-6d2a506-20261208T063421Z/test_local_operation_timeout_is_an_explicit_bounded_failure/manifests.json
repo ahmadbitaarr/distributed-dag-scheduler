@@ -1,0 +1,27 @@
+{
+  "1b322aa4-ed7c-424e-a44d-f614ab3e9a9f": {
+    "schema_version": 1,
+    "job_id": "1b322aa4-ed7c-424e-a44d-f614ab3e9a9f",
+    "tasks": [
+      {
+        "task_id": "slow",
+        "operation": "fixture_write",
+        "parameters": {
+          "delay_ms": 5000,
+          "value": 3
+        },
+        "parents": [],
+        "inputs": {},
+        "outputs": [
+          "value"
+        ]
+      }
+    ],
+    "final_outputs": {
+      "result": {
+        "task_id": "slow",
+        "output_name": "value"
+      }
+    }
+  }
+}

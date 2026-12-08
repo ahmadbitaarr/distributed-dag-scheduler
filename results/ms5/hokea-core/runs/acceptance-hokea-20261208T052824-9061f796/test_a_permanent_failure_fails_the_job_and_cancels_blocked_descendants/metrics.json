@@ -1,0 +1,82 @@
+{
+  "scheduler_run_id": "e52983e3-7d43-4424-ad3f-ffe7e76d1b0f",
+  "scheduler_event_seq": 8,
+  "lease_ns": 5000000000,
+  "settings": {
+    "speculation_enabled": true,
+    "speculation_multiplier": 1.5,
+    "speculation_min_threshold_ns": 200000000,
+    "speculation_fallback_ns": 2000000000,
+    "speculation_min_samples": 3,
+    "speculation_max_live_backups": 2,
+    "max_task_failures": 0,
+    "slow_worker_grace_ns": 300000000,
+    "slow_worker_min_samples": 2,
+    "reclaim_objects": false
+  },
+  "counters": {
+    "accepted_jobs": 1,
+    "accepted_logical_successes": 0,
+    "attempts_cancelled": 0,
+    "backup_wins": 0,
+    "backups_assigned": 0,
+    "cancelled_tasks": 1,
+    "duplicate_reports": 0,
+    "empty_claims": 5,
+    "expired_attempts": 0,
+    "explicit_failed_attempts": 1,
+    "failed_jobs": 1,
+    "failed_tasks": 1,
+    "garbage_absent": 0,
+    "garbage_delete_failures": 0,
+    "garbage_deleted": 0,
+    "garbage_keys_enqueued": 0,
+    "lease_renewals": 0,
+    "original_wins": 0,
+    "permanent_failures": 1,
+    "rejected_reports": 0,
+    "retries_assigned": 0,
+    "slow_worker_deferrals": 0,
+    "speculations_triggered": 0,
+    "stop_confirmations": 0,
+    "stop_deliveries": 0
+  },
+  "tasks_by_state": {
+    "ASSIGNED": 0,
+    "BLOCKED": 0,
+    "CANCELLED": 1,
+    "FAILED": 1,
+    "READY": 0,
+    "RUNNING": 0,
+    "SUCCEEDED": 0
+  },
+  "ready_queue_length": 0,
+  "active_attempts": 0,
+  "live_backups": 0,
+  "job_duration_ns": {
+    "count": 0,
+    "p50": null,
+    "p95": null,
+    "p99": null
+  },
+  "scheduling_latency_ns": {
+    "count": 1,
+    "p50": 31872861,
+    "p95": 31872861,
+    "p99": 31872861
+  },
+  "lease_recovery_ns": {
+    "count": 0,
+    "p50": null,
+    "p95": null,
+    "p99": null
+  },
+  "metric_window": 10000,
+  "polling": {
+    "c51b6682-22d5-4d3a-9d49-74b1360e8f32": {
+      "empty_claims": 5,
+      "last_empty_claim_elapsed_ns": 5621718283
+    }
+  },
+  "worker_speed": {}
+}

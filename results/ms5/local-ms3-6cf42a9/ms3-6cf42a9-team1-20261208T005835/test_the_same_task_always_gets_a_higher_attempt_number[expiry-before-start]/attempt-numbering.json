@@ -1,0 +1,27 @@
+{
+  "path": "expiry-before-start",
+  "first_holder": [
+    "96100336-a9bb-4ca5-a234-7050b2871b87",
+    "X",
+    1
+  ],
+  "control_claim": [
+    "b18a7390-1b26-4219-ae91-a61fbf26015d",
+    "X",
+    1
+  ],
+  "same_task_claim": [
+    "96100336-a9bb-4ca5-a234-7050b2871b87",
+    "X",
+    2
+  ],
+  "stale_report": [
+    409,
+    {
+      "error": {
+        "message": "Attempt lease expired; its task was requeued",
+        "code": "LEASE_EXPIRED"
+      }
+    }
+  ]
+}

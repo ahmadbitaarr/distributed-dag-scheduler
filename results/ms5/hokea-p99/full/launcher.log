@@ -1,0 +1,100 @@
+hokea: shipping 4 file(s) and starting the runner Job hokea-test-20261208-012701-b500 in team-06-clients (servers will run in team-06)
+hokea: runner pod is being created...
+hokea: streaming pytest output from pod hokea-test-20261208-012701-b500-fg7gt (Ctrl-C detaches; the Job keeps running)
+hokea runner: running: pytest -v -rA
+============================= test session starts ==============================
+platform linux -- Python 3.12.13, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python
+cachedir: .pytest_cache
+rootdir: /project
+configfile: pytest.ini
+testpaths: test_entry.py
+plugins: hokea-0.1.0
+collecting ... collected 8 items
+
+test_entry.py::test_calibration_slowed_worker_runs_5x_and_keeps_renewing PASSED [ 12%]
+hokea: still waiting for pytest to finish (pod phase Running)
+hokea: still waiting for pytest to finish (pod phase Running)
+hokea: still waiting for pytest to finish (pod phase Running)
+hokea: still waiting for pytest to finish (pod phase Running)
+hokea: still waiting for pytest to finish (pod phase Running)
+test_entry.py::test_fleet[trial1-healthy] PASSED                         [ 25%]
+hokea: still waiting for pytest to finish (pod phase Running)
+hokea: still waiting for pytest to finish (pod phase Running)
+hokea: still waiting for pytest to finish (pod phase Running)
+hokea: still waiting for pytest to finish (pod phase Running)
+hokea: still waiting for pytest to finish (pod phase Running)
+test_entry.py::test_fleet[trial1-slow] PASSED                            [ 37%]
+hokea: still waiting for pytest to finish (pod phase Running)
+hokea: still waiting for pytest to finish (pod phase Running)
+hokea: still waiting for pytest to finish (pod phase Running)
+hokea: still waiting for pytest to finish (pod phase Running)
+hokea: still waiting for pytest to finish (pod phase Running)
+test_entry.py::test_fleet[trial2-slow] PASSED                            [ 50%]
+hokea: still waiting for pytest to finish (pod phase Running)
+hokea: still waiting for pytest to finish (pod phase Running)
+hokea: still waiting for pytest to finish (pod phase Running)
+hokea: still waiting for pytest to finish (pod phase Running)
+hokea: still waiting for pytest to finish (pod phase Running)
+test_entry.py::test_fleet[trial2-healthy] PASSED                         [ 62%]
+hokea: still waiting for pytest to finish (pod phase Running)
+hokea: still waiting for pytest to finish (pod phase Running)
+hokea: still waiting for pytest to finish (pod phase Running)
+hokea: still waiting for pytest to finish (pod phase Running)
+hokea: still waiting for pytest to finish (pod phase Running)
+test_entry.py::test_fleet[trial3-healthy] PASSED                         [ 75%]
+hokea: still waiting for pytest to finish (pod phase Running)
+hokea: still waiting for pytest to finish (pod phase Running)
+hokea: still waiting for pytest to finish (pod phase Running)
+hokea: still waiting for pytest to finish (pod phase Running)
+hokea: still waiting for pytest to finish (pod phase Running)
+test_entry.py::test_fleet[trial3-slow] PASSED                            [ 87%]
+test_entry.py::test_score_the_paired_comparison PASSED                   [100%]
+
+==================================== PASSES ====================================
+__________ test_calibration_slowed_worker_runs_5x_and_keeps_renewing ___________
+----------------------------- Captured stdout call -----------------------------
+P99-CALIBRATION {"slow_over_normal": 4.633437634795603, "run_time_over_delay": {"worker-1": {"count": 4, "median": 5.173866185833333}, "worker-2": {"count": 5, "median": 1.11663663}}, "slowed": {"attempts": 4, "backups": 0, "started": 4, "succeeded": 4, "cancelled": 0, "expired": 0, "failed": 0, "renewals": 12, "run_ratios": []}}
+__________________________ test_fleet[trial1-healthy] __________________________
+----------------------------- Captured stdout call -----------------------------
+P99-FLEET {"trial": 1, "fleet": "healthy", "n": 100, "p99_ns": 3623801528, "p50_ns": 2490703292, "wall_s": 121.194, "problems": [], "slowed": null, "counters": {"speculations_triggered": 0, "backups_assigned": 0, "backup_wins": 0, "original_wins": 0, "attempts_cancelled": 0, "expired_attempts": 0}, "measured_duration_ns": [3331422547, 3708132726, 2395796729, 2460582799, 2708593153, 2152040257, 2411746235, 2333038844, 3502353633, 2490703292, 2746728139, 2492357123, 2724849422, 2113873760, 2266780735, 3430186145, 2198634357, 3062144926, 3355359333, 3101362821, 1865704097, 2826736261, 2127333077, 2402508511, 3058734396, 2453597059, 2466567626, 2443421251, 2791240585, 3146191254, 1818881185, 1545329386, 3081480687, 1830569413, 2417694126, 3094589766, 2447785743, 2194221866, 2855117180, 2132522603, 2729067354, 2119035925, 1793703503, 2724761300, 3297037478, 2999567761, 2096659058, 1824538106, 2739932536, 2748468343, 2423675034, 3623801528, 1519260956, 1516411875, 2739989080, 2161748723, 2453621222, 2777111351, 2125223587, 1868778627, 2780568726, 2446609331, 3360455934, 3516179650, 2708801912, 2782496330, 2113363756, 3136148335, 2859009568, 2792888974, 2503182421, 2729258754, 3104565746, 3075607102, 2526966897, 3386020073, 2495124099, 3452527119, 2453393116, 2128680588, 3394420897, 2147867609, 2722556608, 1839132819, 2424137217, 2488204516, 2169043018, 2476232364, 3387948543, 1847698271, 3370734411, 2135270195, 2135001014, 3320772128, 2461814715, 2422925194, 2702376776, 2097583164, 1778750342, 2768592135]}
+___________________________ test_fleet[trial1-slow] ____________________________
+----------------------------- Captured stdout call -----------------------------
+P99-FLEET {"trial": 1, "fleet": "slow", "n": 100, "p99_ns": 4657359741, "p50_ns": 2487303722, "wall_s": 121.33, "problems": [], "slowed": {"attempts": 4, "backups": 0, "started": 4, "succeeded": 0, "cancelled": 4, "expired": 0, "failed": 0, "renewals": 7, "run_ratios": []}, "counters": {"speculations_triggered": 4, "backups_assigned": 4, "backup_wins": 4, "original_wins": 0, "attempts_cancelled": 4, "expired_attempts": 0}, "measured_duration_ns": [3380174198, 4657359741, 2488987860, 2413920521, 2767784864, 2111646110, 3489358571, 2368595224, 3696111196, 2472701805, 2706824464, 2467324198, 2646678850, 2210671049, 2139857082, 3356932195, 2153377747, 3141346306, 3401435511, 3008419947, 1926393142, 2729431615, 2134986671, 2363241579, 3060833772, 2481445010, 2294330321, 2393307507, 2744541857, 3113287176, 1802868225, 1516325607, 3098997378, 1825057524, 2395371926, 3077429477, 2367236448, 2088695748, 2672224590, 2104656540, 2748295003, 2065213897, 1789179341, 2725273283, 3250498362, 2966420574, 2124294834, 1814449420, 2761419799, 2719884627, 2420802963, 3638840002, 1505942017, 1476234918, 2787035702, 2131134369, 2512868812, 2654759222, 2169484626, 1709201180, 2707494767, 2487303722, 3398943957, 3367306365, 2691938513, 2630697754, 2083823201, 4789011002, 2757839530, 2499028720, 2483246077, 2682084721, 3089609380, 2962061393, 2478646034, 3438027261, 2418676616, 3394676690, 2499718053, 2145437453, 3331478132, 1994356621, 2674735782, 1852154553, 2437760662, 2456859630, 2125974050, 2431858433, 3284291608, 1889935122, 3399630442, 2007376949, 2139206350, 3383846204, 2434600736, 2452132955, 2649454053, 2117130826, 1874984667, 2725829116]}
+___________________________ test_fleet[trial2-slow] ____________________________
+----------------------------- Captured stdout call -----------------------------
+P99-FLEET {"trial": 2, "fleet": "slow", "n": 100, "p99_ns": 3700952417, "p50_ns": 2445493596, "wall_s": 117.812, "problems": [], "slowed": {"attempts": 2, "backups": 0, "started": 2, "succeeded": 0, "cancelled": 2, "expired": 0, "failed": 0, "renewals": 2, "run_ratios": []}, "counters": {"speculations_triggered": 2, "backups_assigned": 2, "backup_wins": 2, "original_wins": 0, "attempts_cancelled": 2, "expired_attempts": 0}, "measured_duration_ns": [3117480734, 2495157130, 2401820112, 2515949184, 2788828809, 2127343533, 2365493857, 2417274904, 2444937460, 2724460712, 1948068762, 2750323684, 3138340744, 2546691794, 2094491009, 2987857462, 2365026278, 2352993357, 2693874401, 3697586745, 1824369671, 3073760545, 3387062961, 2107611137, 2386103360, 2597391871, 2189822264, 2556211992, 2870096297, 2464244524, 2980960391, 3393056387, 2771495787, 1844731253, 2190881432, 2132828392, 2734967810, 2108649329, 2822962104, 2420874148, 3059088503, 2482617521, 2345112545, 2140105619, 2154337558, 2735876925, 2142955620, 2356243962, 2654510185, 2946942522, 2127845842, 2201168434, 2428175099, 1555351177, 1868884588, 2724601716, 2732556991, 2682034660, 2435619643, 2201071889, 2832253167, 3668552861, 2141142093, 2165531994, 2768082032, 2132654075, 1602641720, 2357517926, 2719343276, 2925508014, 1571347642, 2189213126, 2124517584, 3700952417, 2753638777, 1751656449, 2445493596, 1523900993, 2169450986, 2711664309, 2436179675, 1850719838, 2430189463, 2379916256, 3010929230, 2736443583, 1815886751, 3672923418, 2914464472, 3386220523, 1808879891, 2766408778, 3977705663, 2617013319, 3115936466, 2785482144, 1864224054, 3367252067, 2114100219, 2741498077]}
+__________________________ test_fleet[trial2-healthy] __________________________
+----------------------------- Captured stdout call -----------------------------
+P99-FLEET {"trial": 2, "fleet": "healthy", "n": 100, "p99_ns": 3728043414, "p50_ns": 2443468516, "wall_s": 117.801, "problems": [], "slowed": null, "counters": {"speculations_triggered": 0, "backups_assigned": 0, "backup_wins": 0, "original_wins": 0, "attempts_cancelled": 0, "expired_attempts": 0}, "measured_duration_ns": [2987119548, 2443468516, 2491921799, 1884358001, 2658497503, 2095076123, 2420969437, 2348913175, 2442570966, 2709687426, 1934525131, 2819308976, 3096653840, 2486028738, 2200784535, 3010865203, 2441754346, 2416740416, 2730537312, 3690779608, 1812405702, 3113520124, 3362508103, 2163044996, 2445316588, 2505475685, 2202423126, 2465285931, 2682043718, 2397906626, 3048702971, 3392276531, 2785768334, 1798838897, 2183001958, 2126076759, 2787989630, 2157843152, 2803087629, 2409742269, 3082530580, 2477559387, 2396711841, 2152048329, 2127306323, 2695486081, 2162696742, 2396516729, 2645697721, 2989360845, 2094389021, 2157609674, 2371262020, 1495197332, 1793662320, 2696308496, 2780390532, 2717751671, 2429182350, 2212970196, 2751284338, 3728043414, 2121065140, 2103342052, 2719447069, 2062258251, 1574973244, 2387817293, 2683283738, 3056117938, 1495698295, 2118155597, 2108120103, 3677018829, 2793983781, 1830155025, 2486373211, 1537016096, 2179881216, 2719421908, 2441288984, 1852858103, 2422862140, 2413019877, 3030796500, 2806041907, 1856214949, 3666954070, 3036897827, 3379753572, 1917410343, 2815163441, 3865175829, 2749876576, 3099278192, 2793553328, 1909663912, 3368465325, 2113733753, 2803948064]}
+__________________________ test_fleet[trial3-healthy] __________________________
+----------------------------- Captured stdout call -----------------------------
+P99-FLEET {"trial": 3, "fleet": "healthy", "n": 100, "p99_ns": 3420889632, "p50_ns": 2426571769, "wall_s": 118.902, "problems": [], "slowed": null, "counters": {"speculations_triggered": 0, "backups_assigned": 0, "backup_wins": 0, "original_wins": 0, "attempts_cancelled": 0, "expired_attempts": 0}, "measured_duration_ns": [2778013740, 1530569074, 2723128640, 2440640598, 2145884285, 1861952897, 2113463746, 3100257484, 2369469308, 2195587614, 3058557091, 2635431412, 2196714046, 1826251567, 2428984908, 2745741928, 1889729910, 1917023330, 2424423817, 2438057479, 2152056063, 2175564378, 1528287170, 2749364121, 2272929484, 3133697553, 2510091174, 2336149691, 3073497077, 2807887166, 2740824679, 2991427940, 1823432355, 3217522312, 2426644402, 2409837535, 1756751522, 2183667114, 2839989225, 2429688015, 2720692398, 1841766148, 2188331098, 3057741179, 2794849139, 2751753090, 1822255746, 1819124206, 2239661839, 2428863370, 3211337203, 2121102545, 2465730071, 3360635345, 2426571769, 1522615120, 2379788035, 2730086614, 2045632625, 1516902226, 2389792723, 3674919562, 2078692618, 3041259853, 2114472770, 2033622772, 3088544895, 1874335828, 2342333580, 2671911888, 2414952660, 2174504803, 2471488333, 2716781366, 3420889632, 2931934545, 3375754738, 2116962235, 2117527639, 3023570338, 2138398074, 2732971688, 2775330149, 2461639625, 2105321061, 2748760601, 1796824308, 2690274174, 2149095536, 2375732697, 3365773530, 2421944544, 2452983878, 3068758741, 2423787180, 2389078121, 3073198052, 3375108862, 2948541762, 2051502560]}
+___________________________ test_fleet[trial3-slow] ____________________________
+----------------------------- Captured stdout call -----------------------------
+P99-FLEET {"trial": 3, "fleet": "slow", "n": 100, "p99_ns": 3418747533, "p50_ns": 2473508890, "wall_s": 118.334, "problems": [], "slowed": {"attempts": 2, "backups": 0, "started": 2, "succeeded": 0, "cancelled": 2, "expired": 0, "failed": 0, "renewals": 2, "run_ratios": []}, "counters": {"speculations_triggered": 2, "backups_assigned": 2, "backup_wins": 2, "original_wins": 0, "attempts_cancelled": 2, "expired_attempts": 0}, "measured_duration_ns": [2775432419, 1702160004, 2742836178, 3296345208, 2193030395, 1906916402, 2086376666, 3031656309, 2492590289, 2045738543, 3022017163, 2763867585, 2072971949, 1859548433, 2409552786, 2727885479, 1910625515, 1745972609, 2430869370, 2527543322, 2171239310, 2118808292, 1524386310, 2613662221, 2172049137, 3118289102, 2478858269, 2697124600, 3113907636, 2822755562, 2724657247, 3149307471, 1810533579, 3378584527, 2418053279, 2393355795, 1762123143, 2143765153, 2677932616, 2498426741, 2858208970, 1851471271, 2082752046, 3243814705, 2537919286, 2766288217, 1918786146, 1828093833, 2340659017, 2527098521, 3283391538, 2123880933, 2473508890, 3380641456, 2495831335, 1441345867, 2368407921, 2725545014, 2194322353, 1446366431, 2376013111, 3705659358, 2134589832, 3074530321, 2114953083, 2151133480, 3014622776, 1894735227, 2476731401, 2653382172, 2418527434, 2157475700, 2482080694, 2658480262, 3418747533, 3026378107, 3356225590, 2084876402, 2071320424, 3142366262, 2110134361, 2763404725, 2772997228, 2380539393, 2098843040, 2805406556, 1796768992, 2739844482, 2096350925, 2381391239, 3371003617, 2416107230, 2461351603, 3078372975, 2489898157, 2414218610, 3010442950, 3385710719, 3024815125, 2077876938]}
+_______________________ test_score_the_paired_comparison _______________________
+----------------------------- Captured stdout call -----------------------------
+| trial | healthy n | healthy p99 ms | slow n | slow p99 ms | ratio |
+|---|---|---|---|---|---|
+| 1 | 100 | 3623.8 | 100 | 4657.4 | 1.2852 |
+| 2 | 100 | 3728.0 | 100 | 3701.0 | 0.9927 |
+| 3 | 100 | 3420.9 | 100 | 3418.7 | 0.9994 |
+| pooled | 300 | 3690.8 | 300 | 3705.7 | 1.0040 |
+
+Verdict: **PASS** (target ratio <= 1.25).
+
+P99-SCORE {"pairs": [{"trial": 1, "order": [0, 1], "healthy": {"count": 100, "p99_ns": 3623801528, "p50_ns": 2490703292}, "slow": {"count": 100, "p99_ns": 4657359741, "p50_ns": 2487303722}, "ratio": 1.2852138024155058}, {"trial": 2, "order": [3, 2], "healthy": {"count": 100, "p99_ns": 3728043414, "p50_ns": 2443468516}, "slow": {"count": 100, "p99_ns": 3700952417, "p50_ns": 2445493596}, "ratio": 0.9927331862879427}, {"trial": 3, "order": [4, 5], "healthy": {"count": 100, "p99_ns": 3420889632, "p50_ns": 2426571769}, "slow": {"count": 100, "p99_ns": 3418747533, "p50_ns": 2473508890}, "ratio": 0.9993738181495356}], "pooled": {"healthy": {"count": 300, "p99_ns": 3690779608}, "slow": {"count": 300, "p99_ns": 3705659358}, "ratio": 1.004031600794517}, "valid": true, "passed": true, "problems": []}
+=========================== short test summary info ============================
+PASSED test_entry.py::test_calibration_slowed_worker_runs_5x_and_keeps_renewing
+PASSED test_entry.py::test_fleet[trial1-healthy]
+PASSED test_entry.py::test_fleet[trial1-slow]
+PASSED test_entry.py::test_fleet[trial2-slow]
+PASSED test_entry.py::test_fleet[trial2-healthy]
+PASSED test_entry.py::test_fleet[trial3-healthy]
+PASSED test_entry.py::test_fleet[trial3-slow]
+PASSED test_entry.py::test_score_the_paired_comparison
+======================== 8 passed in 1896.97s (0:31:36) ========================
+hokea runner: pytest exited 0; artifacts ready — holding up to 600s for the launcher to copy runs/ out
+hokea: copied 1 run(s) into ./runs/: acceptance-hokea-20261208T062704-b9c7baea
+hokea runner: copy-out confirmed; exiting
+hokea: tests passed

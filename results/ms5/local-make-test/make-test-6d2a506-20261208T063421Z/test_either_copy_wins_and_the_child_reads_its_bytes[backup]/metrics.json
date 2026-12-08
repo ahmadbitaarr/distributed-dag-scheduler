@@ -1,0 +1,88 @@
+{
+  "scheduler_run_id": "0f41f3ff-5b45-4b94-af48-c04f689bd0bb",
+  "scheduler_event_seq": 23,
+  "lease_ns": 5000000000,
+  "settings": {
+    "speculation_enabled": true,
+    "speculation_multiplier": 1.5,
+    "speculation_min_threshold_ns": 200000000,
+    "speculation_fallback_ns": 300000000,
+    "speculation_min_samples": 3,
+    "speculation_max_live_backups": 2,
+    "max_task_failures": 0,
+    "slow_worker_grace_ns": 300000000,
+    "slow_worker_min_samples": 2,
+    "reclaim_objects": false
+  },
+  "counters": {
+    "accepted_jobs": 1,
+    "accepted_logical_successes": 2,
+    "attempts_cancelled": 1,
+    "backup_wins": 1,
+    "backups_assigned": 1,
+    "cancelled_tasks": 0,
+    "duplicate_reports": 1,
+    "empty_claims": 10,
+    "expired_attempts": 0,
+    "explicit_failed_attempts": 0,
+    "failed_jobs": 0,
+    "failed_tasks": 0,
+    "garbage_absent": 0,
+    "garbage_delete_failures": 0,
+    "garbage_deleted": 0,
+    "garbage_keys_enqueued": 0,
+    "lease_renewals": 0,
+    "original_wins": 0,
+    "permanent_failures": 0,
+    "rejected_reports": 2,
+    "retries_assigned": 0,
+    "slow_worker_deferrals": 0,
+    "speculations_triggered": 1,
+    "stop_confirmations": 1,
+    "stop_deliveries": 2
+  },
+  "tasks_by_state": {
+    "ASSIGNED": 0,
+    "BLOCKED": 0,
+    "CANCELLED": 0,
+    "FAILED": 0,
+    "READY": 0,
+    "RUNNING": 0,
+    "SUCCEEDED": 2
+  },
+  "ready_queue_length": 0,
+  "active_attempts": 0,
+  "live_backups": 0,
+  "job_duration_ns": {
+    "count": 1,
+    "p50": 716796976,
+    "p95": 716796976,
+    "p99": 716796976
+  },
+  "scheduling_latency_ns": {
+    "count": 3,
+    "p50": 16251136,
+    "p95": 61736336,
+    "p99": 61736336
+  },
+  "lease_recovery_ns": {
+    "count": 0,
+    "p50": null,
+    "p95": null,
+    "p99": null
+  },
+  "metric_window": 10000,
+  "polling": {
+    "ba614a40-c4f0-478c-aae6-35fb1c2fe44d": {
+      "empty_claims": 10,
+      "last_empty_claim_elapsed_ns": 1439035383
+    }
+  },
+  "worker_speed": {
+    "b8ce58bf-3846-4e65-afc8-ecc77727f91a": {
+      "run_time_ratio": 2.934245613417654,
+      "samples": 1,
+      "suspected_slow": false
+    }
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "1c37ec37-8102-4fdd-b21f-ecad450039f6": {
+    "scheduler_run_id": "77e2c422-826a-499f-8eb7-1883de213243",
+    "job_id": "1c37ec37-8102-4fdd-b21f-ecad450039f6",
+    "state": "RUNNING",
+    "accepted_elapsed_ns": 1678037924,
+    "completed_elapsed_ns": null,
+    "duration_ns": null,
+    "tasks": {
+      "A": {
+        "state": "ASSIGNED",
+        "parents": [],
+        "satisfied_parents": [],
+        "ready_seq": 1,
+        "owner": "0c838f01-95ce-4a57-95b8-ebcc96e10fa9",
+        "owners": [
+          "0c838f01-95ce-4a57-95b8-ebcc96e10fa9"
+        ],
+        "attempt_no": 1,
+        "attempts": [
+          {
+            "identity": {
+              "scheduler_run_id": "77e2c422-826a-499f-8eb7-1883de213243",
+              "job_id": "1c37ec37-8102-4fdd-b21f-ecad450039f6",
+              "task_id": "A",
+              "attempt_no": 1,
+              "worker_session_id": "0c838f01-95ce-4a57-95b8-ebcc96e10fa9"
+            },
+            "state": "ASSIGNED",
+            "role": "ORIGINAL",
+            "backup_of_attempt_no": null,
+            "ready_elapsed_ns": 1680530498,
+            "assigned_elapsed_ns": 1696906616,
+            "started_elapsed_ns": null,
+            "finished_elapsed_ns": null,
+            "start_receipt": null,
+            "report_receipt": null,
+            "report_ack": null,
+            "last_alive_elapsed_ns": 1696906616,
+            "lease_deadline_elapsed_ns": 6696906616,
+            "lease_renewals": 0,
+            "output_prefix": "runs/77e2c422-826a-499f-8eb7-1883de213243/jobs/1c37ec37-8102-4fdd-b21f-ecad450039f6/tasks/A/attempts/1/",
+            "inputs": {},
+            "cancelled_by_attempt_no": null,
+            "stop_first_sent_elapsed_ns": null,
+            "stop_deliveries": 0,
+            "stop_confirmation": null
+          }
+        ],
+        "outputs": null,
+        "winner_attempt_no": null,
+        "failure_count": 0,
+        "permanent_failure": false,
+        "speculation": null
+      }
+    },
+    "counts": {
+      "ASSIGNED": 1
+    },
+    "outputs": {},
+    "snapshot_event_seq": 7,
+    "failed_elapsed_ns": null,
+    "failed_task_id": null
+  }
+}

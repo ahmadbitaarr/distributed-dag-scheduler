@@ -1,0 +1,32 @@
+{
+  "clock": "harness time.monotonic_ns relative to test origin; no cross-process subtraction",
+  "budget_ns": 10000000000,
+  "start_elapsed_ns": 10143985464,
+  "start_scheduler_event_seq": 26,
+  "late_threshold_ns": 8000000000,
+  "worker_a_identity": {
+    "scheduler_run_id": "b91d38ef-1ca8-4bec-80d5-274d408802ad",
+    "job_id": "de9af983-0518-4f59-b769-bd72a75de4fc",
+    "task_id": "X",
+    "attempt_no": 1,
+    "worker_session_id": "39d41772-3978-4331-a4e5-69aacdd6c802"
+  },
+  "worker_b_session_id": "18e451b3-df65-4506-8a97-58d6a0ffe275",
+  "samples": [
+    {
+      "started_elapsed_ns": 10144128766,
+      "snapshot_observed_elapsed_ns": 10197698433,
+      "finished_elapsed_ns": 10335987132,
+      "snapshot_event_seq": 26,
+      "last_scheduler_event_seq": 26,
+      "b_alive": true,
+      "b_empty_claims": 4,
+      "x_state": "SUCCEEDED",
+      "x_attempt_no": 2
+    }
+  ],
+  "end_elapsed_ns": 10353654580,
+  "actual_duration_ns": 209669116,
+  "deadline_overrun_ns": 0,
+  "recovered_within_window": true
+}

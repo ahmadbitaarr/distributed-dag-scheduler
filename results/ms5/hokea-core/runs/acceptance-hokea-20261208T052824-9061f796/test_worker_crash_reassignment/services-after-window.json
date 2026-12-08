@@ -1,0 +1,26 @@
+{
+  "scheduler": {
+    "ready": true,
+    "scheduler_run_id": "b91d38ef-1ca8-4bec-80d5-274d408802ad",
+    "lease_timeout_ms": 5000,
+    "scan_interval_ms": 100,
+    "settings": {
+      "speculation_enabled": false,
+      "speculation_multiplier": 1.5,
+      "speculation_min_threshold_ns": 200000000,
+      "speculation_fallback_ns": 2000000000,
+      "speculation_min_samples": 3,
+      "speculation_max_live_backups": 2,
+      "max_task_failures": 0,
+      "slow_worker_grace_ns": 300000000,
+      "slow_worker_min_samples": 2,
+      "reclaim_objects": false
+    }
+  },
+  "artifact-store": {
+    "max_bytes": 0,
+    "used_bytes": 3,
+    "ready": true,
+    "objects": 3
+  }
+}

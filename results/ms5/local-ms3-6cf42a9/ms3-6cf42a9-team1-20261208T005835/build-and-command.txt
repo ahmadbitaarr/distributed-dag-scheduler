@@ -1,0 +1,4 @@
+tests from commit 769aae6; jars built from 6cf42a9
+3559c60ebf58552dcaaf26ef141d2495e539f2547882671ef172719619ac8607  scheduler/target/scheduler-0.2.0.jar
+51f88cde3dae44d5083859068127feb07c56a97eda1a09b324166a24a84aaab1  artifact-store/target/artifact-store-0.2.0.jar
+command: pytest -v -p no:cacheprovider tests/integration/test_ms5_team1.py -k 'higher_attempt_number or repeated_start or claimable_as_soon or replays'

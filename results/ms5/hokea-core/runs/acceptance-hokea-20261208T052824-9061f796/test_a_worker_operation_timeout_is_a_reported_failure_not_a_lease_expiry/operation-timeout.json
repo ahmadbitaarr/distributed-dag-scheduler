@@ -1,0 +1,128 @@
+{
+  "scheduler_failures": [
+    {
+      "schema_version": 1,
+      "scheduler_run_id": "5b85d6a4-8182-4c3e-84c2-b24d2eff91d2",
+      "event_type": "task_failed",
+      "producer": "scheduler",
+      "producer_seq": 6,
+      "scheduler_event_seq": 6,
+      "utc_timestamp": "2026-12-08T05:45:44.825623069Z",
+      "elapsed_ns": 6627976315,
+      "request_id": "report:Identity[scheduler_run_id=5b85d6a4-8182-4c3e-84c2-b24d2eff91d2, job_id=810c90fd-ac59-44e8-95ee-649dc3bd5050, task_id=X, attempt_no=1, worker_session_id=e08ae4f2-55f5-4024-996c-5951ec926839]",
+      "job_id": "810c90fd-ac59-44e8-95ee-649dc3bd5050",
+      "task_id": "X",
+      "attempt_no": 1,
+      "worker_session_id": "e08ae4f2-55f5-4024-996c-5951ec926839",
+      "old_state": "RUNNING",
+      "new_state": "READY",
+      "error": {
+        "code": "OPERATION_TIMEOUT",
+        "message": "Local operation exceeded its timeout",
+        "retryable": true
+      },
+      "report": {
+        "identity": {
+          "scheduler_run_id": "5b85d6a4-8182-4c3e-84c2-b24d2eff91d2",
+          "job_id": "810c90fd-ac59-44e8-95ee-649dc3bd5050",
+          "task_id": "X",
+          "attempt_no": 1,
+          "worker_session_id": "e08ae4f2-55f5-4024-996c-5951ec926839"
+        },
+        "outcome": "FAILURE",
+        "outputs": {},
+        "error": {
+          "code": "OPERATION_TIMEOUT",
+          "message": "Local operation exceeded its timeout",
+          "retryable": true
+        }
+      },
+      "retryable": true,
+      "failure_count": 1,
+      "role": "ORIGINAL",
+      "peer_attempt_no": null
+    },
+    {
+      "schema_version": 1,
+      "scheduler_run_id": "5b85d6a4-8182-4c3e-84c2-b24d2eff91d2",
+      "event_type": "task_failed",
+      "producer": "scheduler",
+      "producer_seq": 12,
+      "scheduler_event_seq": 12,
+      "utc_timestamp": "2026-12-08T05:45:45.936431778Z",
+      "elapsed_ns": 7738803912,
+      "request_id": "report:Identity[scheduler_run_id=5b85d6a4-8182-4c3e-84c2-b24d2eff91d2, job_id=810c90fd-ac59-44e8-95ee-649dc3bd5050, task_id=X, attempt_no=2, worker_session_id=e08ae4f2-55f5-4024-996c-5951ec926839]",
+      "job_id": "810c90fd-ac59-44e8-95ee-649dc3bd5050",
+      "task_id": "X",
+      "attempt_no": 2,
+      "worker_session_id": "e08ae4f2-55f5-4024-996c-5951ec926839",
+      "old_state": "RUNNING",
+      "new_state": "FAILED",
+      "error": {
+        "code": "OPERATION_TIMEOUT",
+        "message": "Local operation exceeded its timeout",
+        "retryable": true
+      },
+      "report": {
+        "identity": {
+          "scheduler_run_id": "5b85d6a4-8182-4c3e-84c2-b24d2eff91d2",
+          "job_id": "810c90fd-ac59-44e8-95ee-649dc3bd5050",
+          "task_id": "X",
+          "attempt_no": 2,
+          "worker_session_id": "e08ae4f2-55f5-4024-996c-5951ec926839"
+        },
+        "outcome": "FAILURE",
+        "outputs": {},
+        "error": {
+          "code": "OPERATION_TIMEOUT",
+          "message": "Local operation exceeded its timeout",
+          "retryable": true
+        }
+      },
+      "retryable": true,
+      "failure_count": 2,
+      "role": "ORIGINAL",
+      "peer_attempt_no": null
+    }
+  ],
+  "worker_reports": [
+    {
+      "schema_version": 1,
+      "scheduler_run_id": "5b85d6a4-8182-4c3e-84c2-b24d2eff91d2",
+      "producer": "worker",
+      "producer_seq": 4,
+      "utc_timestamp": "2026-12-08T05:45:44.797371260Z",
+      "elapsed_ns": 2343071694,
+      "event_type": "worker_operation_failed",
+      "worker_session_id": "e08ae4f2-55f5-4024-996c-5951ec926839",
+      "job_id": "810c90fd-ac59-44e8-95ee-649dc3bd5050",
+      "task_id": "X",
+      "attempt_no": 1,
+      "request_id": "Identity[scheduler_run_id=5b85d6a4-8182-4c3e-84c2-b24d2eff91d2, job_id=810c90fd-ac59-44e8-95ee-649dc3bd5050, task_id=X, attempt_no=1, worker_session_id=e08ae4f2-55f5-4024-996c-5951ec926839]",
+      "error": {
+        "code": "OPERATION_TIMEOUT",
+        "message": "Local operation exceeded its timeout",
+        "retryable": true
+      }
+    },
+    {
+      "schema_version": 1,
+      "scheduler_run_id": "5b85d6a4-8182-4c3e-84c2-b24d2eff91d2",
+      "producer": "worker",
+      "producer_seq": 6,
+      "utc_timestamp": "2026-12-08T05:45:45.931369233Z",
+      "elapsed_ns": 3477073352,
+      "event_type": "worker_operation_failed",
+      "worker_session_id": "e08ae4f2-55f5-4024-996c-5951ec926839",
+      "job_id": "810c90fd-ac59-44e8-95ee-649dc3bd5050",
+      "task_id": "X",
+      "attempt_no": 2,
+      "request_id": "Identity[scheduler_run_id=5b85d6a4-8182-4c3e-84c2-b24d2eff91d2, job_id=810c90fd-ac59-44e8-95ee-649dc3bd5050, task_id=X, attempt_no=2, worker_session_id=e08ae4f2-55f5-4024-996c-5951ec926839]",
+      "error": {
+        "code": "OPERATION_TIMEOUT",
+        "message": "Local operation exceeded its timeout",
+        "retryable": true
+      }
+    }
+  ]
+}

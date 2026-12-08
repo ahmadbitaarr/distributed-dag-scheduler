@@ -1,0 +1,46 @@
+{
+  "success": {
+    "first": {
+      "scheduler_run_id": "b666aefb-2323-47fc-937d-85d58edf4e8a",
+      "scheduler_event_seq": 6,
+      "disposition": "ACCEPTED"
+    },
+    "replay": {
+      "scheduler_run_id": "b666aefb-2323-47fc-937d-85d58edf4e8a",
+      "scheduler_event_seq": 6,
+      "disposition": "ACCEPTED"
+    }
+  },
+  "failure": {
+    "first": {
+      "scheduler_run_id": "b666aefb-2323-47fc-937d-85d58edf4e8a",
+      "scheduler_event_seq": 14,
+      "disposition": "ACCEPTED"
+    },
+    "replay": {
+      "scheduler_run_id": "b666aefb-2323-47fc-937d-85d58edf4e8a",
+      "scheduler_event_seq": 14,
+      "disposition": "ACCEPTED"
+    }
+  },
+  "expired": {
+    "success": [
+      409,
+      {
+        "error": {
+          "message": "Attempt lease expired; its task was requeued",
+          "code": "LEASE_EXPIRED"
+        }
+      }
+    ],
+    "failure": [
+      409,
+      {
+        "error": {
+          "message": "Attempt lease expired; its task was requeued",
+          "code": "LEASE_EXPIRED"
+        }
+      }
+    ]
+  }
+}

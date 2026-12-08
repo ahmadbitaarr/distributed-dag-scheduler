@@ -1,0 +1,934 @@
+{
+  "hokea_reference_revision": "427b94634b1736ba8e59d4977836162aa58bd2cb",
+  "hokea_package": {
+    "path": "/usr/local/lib/python3.12/site-packages/hokea",
+    "reference_revision": "427b94634b1736ba8e59d4977836162aa58bd2cb",
+    "matches_reference": false,
+    "differing_files": [
+      "check.py",
+      "cluster.py",
+      "kube.py",
+      "net.py",
+      "runner.py",
+      "runs.py",
+      "workload.py"
+    ],
+    "sha256": {
+      "__init__.py": "10b5a7778dd6fe9be5080fc8457aeb8518b4f7ce205b567f949a4512ae80e458",
+      "check.py": "6326f26d45fea3d1b07b23e789fc95cdd2cac952df92df8f562187de6d7f2c23",
+      "cli.py": "cefc678b1257ea9d3823ab077ac34ccc3d0ede5022ab85c732d1cab815e5fbf9",
+      "cluster.py": "7d66c4ce462be3fd9361efd04fea41facd141f7ea718fbcc74255373301b15e6",
+      "events.py": "29075ad1976467cb9ab1685f29a86864158a6d62721fe89ac010af660305604a",
+      "export.py": "c872df7bff5e6e109a53d676610b90b662c8fe479647d95dc37a2b1b3a39d13d",
+      "kube.py": "fece3601eb493eae982cc56b81c9e55a9a65b0eae4bd6c109977db93d2670eb4",
+      "net.py": "71271d86f46927a86b843bba99e657269c539c2eb5cccc2f244c2862fa59e206",
+      "proc.py": "70b5ee1f815ac7800d36ab3ad2fe181b5ccf330a2b7911d77c3d052b1cfc4882",
+      "pytest_plugin.py": "a8e02b5e4ce25e4905cb813c3452bd1f48ee7e7e2543336e0890953bdb45f144",
+      "runner.py": "fcaecb9327c1b6bba3e2c545d8f123722f68da298ea9f276be593a92302d2228",
+      "runner_entry.py": "211c7117a0297bc1046dc1c3a7045c4ab05e30fb6947b83f913beff00b162953",
+      "runs.py": "d23fc19f9a960c98a3c4ece445da986522aae9256647d8fcc576d906b912e938",
+      "workload.py": "60d82960ec08dbb7cf14e220775a56579473d1bf716ae227aaf04815fd9ca7ea"
+    }
+  },
+  "runtime": "kubernetes",
+  "namespace": "team-06",
+  "source_revision": "6d2a5065e494663ae435ce56c32f9414855b6ef8",
+  "images": {
+    "scheduler": "ghcr.io/hasanlm23123/dag-scheduler@sha256:9e7e5e8001497ecf8da89cf75f2f39bc02a7940af67b2ab8e1c95bf3445671b3",
+    "artifact-store": "ghcr.io/hasanlm23123/dag-artifact-store@sha256:d5e7071328046dbb80cef2d23c79fefb0048b6cae3a34f4cb2b31f3e7e04d53c",
+    "worker": "ghcr.io/hasanlm23123/dag-worker@sha256:9d6fdf8737f8e966abef7552ecef046766de45f1b1f7ae5f3fa40451361aded9"
+  },
+  "records": [
+    {
+      "role": "artifact-store",
+      "name": "artifact-store",
+      "node": "hokea-ms2-bd887c44eb-artifact-store-node1",
+      "node_index": 1,
+      "env": {
+        "PORT": "8081",
+        "DATA_DIR": "/data"
+      },
+      "observed": {
+        "instance_id": "680ce398-e08a-40ef-a9ef-17c60eb46ba7",
+        "running": true,
+        "gone": false,
+        "restart_policy": "Never",
+        "container_statuses": [
+          {
+            "allocatedResources": {
+              "cpu": "1",
+              "ephemeral-storage": "256Mi",
+              "memory": "512Mi"
+            },
+            "containerID": "containerd://38bfb919de11ccb6a8695fa3cd9b1bf2366f11cd19d5b1ecfc91ba5a86ff5ac8",
+            "image": "sha256:8ef529dec170a72f25579192d1d217e1d7c716bd95e4f0dd816dc7e335a41fbc",
+            "imageID": "ghcr.io/hasanlm23123/dag-artifact-store@sha256:d5e7071328046dbb80cef2d23c79fefb0048b6cae3a34f4cb2b31f3e7e04d53c",
+            "lastState": {},
+            "name": "main",
+            "ready": true,
+            "resources": {
+              "limits": {
+                "cpu": "1",
+                "ephemeral-storage": "512Mi",
+                "memory": "512Mi"
+              },
+              "requests": {
+                "cpu": "1",
+                "ephemeral-storage": "256Mi",
+                "memory": "512Mi"
+              }
+            },
+            "restartCount": 0,
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-08T06:32:56Z"
+              }
+            },
+            "user": {
+              "linux": {
+                "gid": 0,
+                "supplementalGroups": [
+                  0
+                ],
+                "uid": 0
+              }
+            },
+            "volumeMounts": [
+              {
+                "mountPath": "/data",
+                "name": "data"
+              },
+              {
+                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                "name": "kube-api-access-nfxl8",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "role": "scheduler",
+      "name": "scheduler",
+      "node": "hokea-ms2-bd887c44eb-scheduler-node1",
+      "node_index": 1,
+      "env": {
+        "PORT": "8080",
+        "ARTIFACT_BASE_URL": "http://node-1.hokea-ms2-bd887c44eb-artifact-store-peers.team-06.svc.cluster.local:8081",
+        "SPECULATION_ENABLED": "true",
+        "SPECULATION_MULTIPLIER": "1.5",
+        "SPECULATION_MIN_MS": "200",
+        "SPECULATION_FALLBACK_MS": "2000",
+        "SPECULATION_MIN_SAMPLES": "3",
+        "SPECULATION_MAX_BACKUPS": "2",
+        "SPECULATION_SLOW_GRACE_MS": "300"
+      },
+      "observed": {
+        "instance_id": "015707b8-a882-451d-973c-4a4f3426df54",
+        "running": true,
+        "gone": false,
+        "restart_policy": "Never",
+        "container_statuses": [
+          {
+            "allocatedResources": {
+              "cpu": "1",
+              "ephemeral-storage": "256Mi",
+              "memory": "512Mi"
+            },
+            "containerID": "containerd://56c7641bf0a5a3c6114a49f5ba1f50d09edefea2dbbdc53dd496716ebe333b08",
+            "image": "sha256:c727ec765fbc18383d7bc0d88f10373bd8067dbcea508921fbaa63ec89f8556a",
+            "imageID": "ghcr.io/hasanlm23123/dag-scheduler@sha256:9e7e5e8001497ecf8da89cf75f2f39bc02a7940af67b2ab8e1c95bf3445671b3",
+            "lastState": {},
+            "name": "main",
+            "ready": true,
+            "resources": {
+              "limits": {
+                "cpu": "1",
+                "ephemeral-storage": "512Mi",
+                "memory": "512Mi"
+              },
+              "requests": {
+                "cpu": "1",
+                "ephemeral-storage": "256Mi",
+                "memory": "512Mi"
+              }
+            },
+            "restartCount": 0,
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-08T06:32:59Z"
+              }
+            },
+            "user": {
+              "linux": {
+                "gid": 999,
+                "supplementalGroups": [
+                  999
+                ],
+                "uid": 999
+              }
+            },
+            "volumeMounts": [
+              {
+                "mountPath": "/data",
+                "name": "data"
+              },
+              {
+                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                "name": "kube-api-access-5tgw2",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "role": "worker",
+      "name": "worker-1",
+      "node": "hokea-ms2-bd887c44eb-worker-1-node1",
+      "node_index": 1,
+      "env": {
+        "SCHEDULER_URL": "http://node-1.hokea-ms2-bd887c44eb-scheduler-peers.team-06.svc.cluster.local:8080",
+        "ARTIFACT_BASE_URL": "http://node-1.hokea-ms2-bd887c44eb-artifact-store-peers.team-06.svc.cluster.local:8081",
+        "POLL_INTERVAL_MS": "100",
+        "OPERATION_TIMEOUT_MS": "30000",
+        "ENABLE_TEST_HOOKS": "false",
+        "WORKER_SLOWDOWN": "5"
+      },
+      "observed": {
+        "instance_id": "1cc5bc48-cd05-477a-b0f5-65570d888f4e",
+        "running": true,
+        "gone": false,
+        "restart_policy": "Never",
+        "container_statuses": [
+          {
+            "allocatedResources": {
+              "cpu": "1",
+              "ephemeral-storage": "256Mi",
+              "memory": "512Mi"
+            },
+            "containerID": "containerd://23b631d5cd0336fa334bedffb3fc05cb6be87983c67fcbd7bdb89ff86267fb4f",
+            "image": "sha256:78c1d283eb912ce40bd91f6f5c67dda63342ed833fd3ae42972628890d202302",
+            "imageID": "ghcr.io/hasanlm23123/dag-worker@sha256:9d6fdf8737f8e966abef7552ecef046766de45f1b1f7ae5f3fa40451361aded9",
+            "lastState": {},
+            "name": "main",
+            "ready": true,
+            "resources": {
+              "limits": {
+                "cpu": "1",
+                "ephemeral-storage": "512Mi",
+                "memory": "512Mi"
+              },
+              "requests": {
+                "cpu": "1",
+                "ephemeral-storage": "256Mi",
+                "memory": "512Mi"
+              }
+            },
+            "restartCount": 0,
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-08T06:33:03Z"
+              }
+            },
+            "user": {
+              "linux": {
+                "gid": 999,
+                "supplementalGroups": [
+                  999
+                ],
+                "uid": 999
+              }
+            },
+            "volumeMounts": [
+              {
+                "mountPath": "/data",
+                "name": "data"
+              },
+              {
+                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                "name": "kube-api-access-m4c79",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "role": "worker",
+      "name": "worker-2",
+      "node": "hokea-ms2-bd887c44eb-worker-2-node1",
+      "node_index": 1,
+      "env": {
+        "SCHEDULER_URL": "http://node-1.hokea-ms2-bd887c44eb-scheduler-peers.team-06.svc.cluster.local:8080",
+        "ARTIFACT_BASE_URL": "http://node-1.hokea-ms2-bd887c44eb-artifact-store-peers.team-06.svc.cluster.local:8081",
+        "POLL_INTERVAL_MS": "100",
+        "OPERATION_TIMEOUT_MS": "30000",
+        "ENABLE_TEST_HOOKS": "false"
+      },
+      "observed": {
+        "instance_id": "6d3cbf56-a88d-45fe-8ce7-3f389f39dbca",
+        "running": true,
+        "gone": false,
+        "restart_policy": "Never",
+        "container_statuses": [
+          {
+            "allocatedResources": {
+              "cpu": "1",
+              "ephemeral-storage": "256Mi",
+              "memory": "512Mi"
+            },
+            "containerID": "containerd://9d408bdffb98168fac5574e8f704e17fe012b600e2c3e6253153e95b1adb6a43",
+            "image": "sha256:78c1d283eb912ce40bd91f6f5c67dda63342ed833fd3ae42972628890d202302",
+            "imageID": "ghcr.io/hasanlm23123/dag-worker@sha256:9d6fdf8737f8e966abef7552ecef046766de45f1b1f7ae5f3fa40451361aded9",
+            "lastState": {},
+            "name": "main",
+            "ready": true,
+            "resources": {
+              "limits": {
+                "cpu": "1",
+                "ephemeral-storage": "512Mi",
+                "memory": "512Mi"
+              },
+              "requests": {
+                "cpu": "1",
+                "ephemeral-storage": "256Mi",
+                "memory": "512Mi"
+              }
+            },
+            "restartCount": 0,
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-08T06:33:07Z"
+              }
+            },
+            "user": {
+              "linux": {
+                "gid": 999,
+                "supplementalGroups": [
+                  999
+                ],
+                "uid": 999
+              }
+            },
+            "volumeMounts": [
+              {
+                "mountPath": "/data",
+                "name": "data"
+              },
+              {
+                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                "name": "kube-api-access-hnlfc",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "role": "worker",
+      "name": "worker-3",
+      "node": "hokea-ms2-bd887c44eb-worker-3-node1",
+      "node_index": 1,
+      "env": {
+        "SCHEDULER_URL": "http://node-1.hokea-ms2-bd887c44eb-scheduler-peers.team-06.svc.cluster.local:8080",
+        "ARTIFACT_BASE_URL": "http://node-1.hokea-ms2-bd887c44eb-artifact-store-peers.team-06.svc.cluster.local:8081",
+        "POLL_INTERVAL_MS": "100",
+        "OPERATION_TIMEOUT_MS": "30000",
+        "ENABLE_TEST_HOOKS": "false"
+      },
+      "observed": {
+        "instance_id": "cbdc5815-f447-40c8-b5a8-b7215712a677",
+        "running": true,
+        "gone": false,
+        "restart_policy": "Never",
+        "container_statuses": [
+          {
+            "allocatedResources": {
+              "cpu": "1",
+              "ephemeral-storage": "256Mi",
+              "memory": "512Mi"
+            },
+            "containerID": "containerd://24b618de68aab0c7136ecc9f3a1e059dd3a1c03d76eaf14af379d4cd6be608fc",
+            "image": "sha256:78c1d283eb912ce40bd91f6f5c67dda63342ed833fd3ae42972628890d202302",
+            "imageID": "ghcr.io/hasanlm23123/dag-worker@sha256:9d6fdf8737f8e966abef7552ecef046766de45f1b1f7ae5f3fa40451361aded9",
+            "lastState": {},
+            "name": "main",
+            "ready": true,
+            "resources": {
+              "limits": {
+                "cpu": "1",
+                "ephemeral-storage": "512Mi",
+                "memory": "512Mi"
+              },
+              "requests": {
+                "cpu": "1",
+                "ephemeral-storage": "256Mi",
+                "memory": "512Mi"
+              }
+            },
+            "restartCount": 0,
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-08T06:33:11Z"
+              }
+            },
+            "user": {
+              "linux": {
+                "gid": 999,
+                "supplementalGroups": [
+                  999
+                ],
+                "uid": 999
+              }
+            },
+            "volumeMounts": [
+              {
+                "mountPath": "/data",
+                "name": "data"
+              },
+              {
+                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                "name": "kube-api-access-z864b",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "role": "worker",
+      "name": "worker-4",
+      "node": "hokea-ms2-bd887c44eb-worker-4-node1",
+      "node_index": 1,
+      "env": {
+        "SCHEDULER_URL": "http://node-1.hokea-ms2-bd887c44eb-scheduler-peers.team-06.svc.cluster.local:8080",
+        "ARTIFACT_BASE_URL": "http://node-1.hokea-ms2-bd887c44eb-artifact-store-peers.team-06.svc.cluster.local:8081",
+        "POLL_INTERVAL_MS": "100",
+        "OPERATION_TIMEOUT_MS": "30000",
+        "ENABLE_TEST_HOOKS": "false"
+      },
+      "observed": {
+        "instance_id": "558557eb-bb89-47ec-b29f-bc4c63fe0f6e",
+        "running": true,
+        "gone": false,
+        "restart_policy": "Never",
+        "container_statuses": [
+          {
+            "allocatedResources": {
+              "cpu": "1",
+              "ephemeral-storage": "256Mi",
+              "memory": "512Mi"
+            },
+            "containerID": "containerd://86a35dd563c7ddfcf96fa36011b5722d277499be5625d1ddf822e33ec13ec653",
+            "image": "sha256:78c1d283eb912ce40bd91f6f5c67dda63342ed833fd3ae42972628890d202302",
+            "imageID": "ghcr.io/hasanlm23123/dag-worker@sha256:9d6fdf8737f8e966abef7552ecef046766de45f1b1f7ae5f3fa40451361aded9",
+            "lastState": {},
+            "name": "main",
+            "ready": true,
+            "resources": {
+              "limits": {
+                "cpu": "1",
+                "ephemeral-storage": "512Mi",
+                "memory": "512Mi"
+              },
+              "requests": {
+                "cpu": "1",
+                "ephemeral-storage": "256Mi",
+                "memory": "512Mi"
+              }
+            },
+            "restartCount": 0,
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-08T06:33:16Z"
+              }
+            },
+            "user": {
+              "linux": {
+                "gid": 999,
+                "supplementalGroups": [
+                  999
+                ],
+                "uid": 999
+              }
+            },
+            "volumeMounts": [
+              {
+                "mountPath": "/data",
+                "name": "data"
+              },
+              {
+                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                "name": "kube-api-access-t4csm",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "role": "worker",
+      "name": "worker-5",
+      "node": "hokea-ms2-bd887c44eb-worker-5-node1",
+      "node_index": 1,
+      "env": {
+        "SCHEDULER_URL": "http://node-1.hokea-ms2-bd887c44eb-scheduler-peers.team-06.svc.cluster.local:8080",
+        "ARTIFACT_BASE_URL": "http://node-1.hokea-ms2-bd887c44eb-artifact-store-peers.team-06.svc.cluster.local:8081",
+        "POLL_INTERVAL_MS": "100",
+        "OPERATION_TIMEOUT_MS": "30000",
+        "ENABLE_TEST_HOOKS": "false"
+      },
+      "observed": {
+        "instance_id": "bd38aa6f-8fff-48b6-8f20-27582f294401",
+        "running": true,
+        "gone": false,
+        "restart_policy": "Never",
+        "container_statuses": [
+          {
+            "allocatedResources": {
+              "cpu": "1",
+              "ephemeral-storage": "256Mi",
+              "memory": "512Mi"
+            },
+            "containerID": "containerd://b1775f436642afbe543b65a9352950af6ecda6ae0859c3a5e25677e71e284c51",
+            "image": "sha256:78c1d283eb912ce40bd91f6f5c67dda63342ed833fd3ae42972628890d202302",
+            "imageID": "ghcr.io/hasanlm23123/dag-worker@sha256:9d6fdf8737f8e966abef7552ecef046766de45f1b1f7ae5f3fa40451361aded9",
+            "lastState": {},
+            "name": "main",
+            "ready": true,
+            "resources": {
+              "limits": {
+                "cpu": "1",
+                "ephemeral-storage": "512Mi",
+                "memory": "512Mi"
+              },
+              "requests": {
+                "cpu": "1",
+                "ephemeral-storage": "256Mi",
+                "memory": "512Mi"
+              }
+            },
+            "restartCount": 0,
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-08T06:33:22Z"
+              }
+            },
+            "user": {
+              "linux": {
+                "gid": 999,
+                "supplementalGroups": [
+                  999
+                ],
+                "uid": 999
+              }
+            },
+            "volumeMounts": [
+              {
+                "mountPath": "/data",
+                "name": "data"
+              },
+              {
+                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                "name": "kube-api-access-n6bn6",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "role": "worker",
+      "name": "worker-6",
+      "node": "hokea-ms2-bd887c44eb-worker-6-node1",
+      "node_index": 1,
+      "env": {
+        "SCHEDULER_URL": "http://node-1.hokea-ms2-bd887c44eb-scheduler-peers.team-06.svc.cluster.local:8080",
+        "ARTIFACT_BASE_URL": "http://node-1.hokea-ms2-bd887c44eb-artifact-store-peers.team-06.svc.cluster.local:8081",
+        "POLL_INTERVAL_MS": "100",
+        "OPERATION_TIMEOUT_MS": "30000",
+        "ENABLE_TEST_HOOKS": "false"
+      },
+      "observed": {
+        "instance_id": "b0760bf6-01dd-454d-be62-1af4e32c52fd",
+        "running": true,
+        "gone": false,
+        "restart_policy": "Never",
+        "container_statuses": [
+          {
+            "allocatedResources": {
+              "cpu": "1",
+              "ephemeral-storage": "256Mi",
+              "memory": "512Mi"
+            },
+            "containerID": "containerd://6a7ad8736eb70f9ac74b6c46ea41e8208b5e4e42d94703bdd597982567851b4f",
+            "image": "sha256:78c1d283eb912ce40bd91f6f5c67dda63342ed833fd3ae42972628890d202302",
+            "imageID": "ghcr.io/hasanlm23123/dag-worker@sha256:9d6fdf8737f8e966abef7552ecef046766de45f1b1f7ae5f3fa40451361aded9",
+            "lastState": {},
+            "name": "main",
+            "ready": true,
+            "resources": {
+              "limits": {
+                "cpu": "1",
+                "ephemeral-storage": "512Mi",
+                "memory": "512Mi"
+              },
+              "requests": {
+                "cpu": "1",
+                "ephemeral-storage": "256Mi",
+                "memory": "512Mi"
+              }
+            },
+            "restartCount": 0,
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-08T06:33:32Z"
+              }
+            },
+            "user": {
+              "linux": {
+                "gid": 999,
+                "supplementalGroups": [
+                  999
+                ],
+                "uid": 999
+              }
+            },
+            "volumeMounts": [
+              {
+                "mountPath": "/data",
+                "name": "data"
+              },
+              {
+                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                "name": "kube-api-access-sgcph",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "role": "worker",
+      "name": "worker-7",
+      "node": "hokea-ms2-bd887c44eb-worker-7-node1",
+      "node_index": 1,
+      "env": {
+        "SCHEDULER_URL": "http://node-1.hokea-ms2-bd887c44eb-scheduler-peers.team-06.svc.cluster.local:8080",
+        "ARTIFACT_BASE_URL": "http://node-1.hokea-ms2-bd887c44eb-artifact-store-peers.team-06.svc.cluster.local:8081",
+        "POLL_INTERVAL_MS": "100",
+        "OPERATION_TIMEOUT_MS": "30000",
+        "ENABLE_TEST_HOOKS": "false"
+      },
+      "observed": {
+        "instance_id": "89be9e87-80e3-46be-bac1-fa30a83f6329",
+        "running": true,
+        "gone": false,
+        "restart_policy": "Never",
+        "container_statuses": [
+          {
+            "allocatedResources": {
+              "cpu": "1",
+              "ephemeral-storage": "256Mi",
+              "memory": "512Mi"
+            },
+            "containerID": "containerd://b938226dd7b04ef288bc88e7003191923bc346479bf2392d72b9d03ab4715990",
+            "image": "sha256:78c1d283eb912ce40bd91f6f5c67dda63342ed833fd3ae42972628890d202302",
+            "imageID": "ghcr.io/hasanlm23123/dag-worker@sha256:9d6fdf8737f8e966abef7552ecef046766de45f1b1f7ae5f3fa40451361aded9",
+            "lastState": {},
+            "name": "main",
+            "ready": true,
+            "resources": {
+              "limits": {
+                "cpu": "1",
+                "ephemeral-storage": "512Mi",
+                "memory": "512Mi"
+              },
+              "requests": {
+                "cpu": "1",
+                "ephemeral-storage": "256Mi",
+                "memory": "512Mi"
+              }
+            },
+            "restartCount": 0,
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-08T06:33:45Z"
+              }
+            },
+            "user": {
+              "linux": {
+                "gid": 999,
+                "supplementalGroups": [
+                  999
+                ],
+                "uid": 999
+              }
+            },
+            "volumeMounts": [
+              {
+                "mountPath": "/data",
+                "name": "data"
+              },
+              {
+                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                "name": "kube-api-access-xmnhw",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "role": "worker",
+      "name": "worker-8",
+      "node": "hokea-ms2-bd887c44eb-worker-8-node1",
+      "node_index": 1,
+      "env": {
+        "SCHEDULER_URL": "http://node-1.hokea-ms2-bd887c44eb-scheduler-peers.team-06.svc.cluster.local:8080",
+        "ARTIFACT_BASE_URL": "http://node-1.hokea-ms2-bd887c44eb-artifact-store-peers.team-06.svc.cluster.local:8081",
+        "POLL_INTERVAL_MS": "100",
+        "OPERATION_TIMEOUT_MS": "30000",
+        "ENABLE_TEST_HOOKS": "false"
+      },
+      "observed": {
+        "instance_id": "05f87214-c973-4611-b993-350f3312f9b5",
+        "running": true,
+        "gone": false,
+        "restart_policy": "Never",
+        "container_statuses": [
+          {
+            "allocatedResources": {
+              "cpu": "1",
+              "ephemeral-storage": "256Mi",
+              "memory": "512Mi"
+            },
+            "containerID": "containerd://9ef14a8f6a6c8ae222928754a8e0496a63bab23e38fefdb4640d8393a0109c15",
+            "image": "sha256:78c1d283eb912ce40bd91f6f5c67dda63342ed833fd3ae42972628890d202302",
+            "imageID": "ghcr.io/hasanlm23123/dag-worker@sha256:9d6fdf8737f8e966abef7552ecef046766de45f1b1f7ae5f3fa40451361aded9",
+            "lastState": {},
+            "name": "main",
+            "ready": true,
+            "resources": {
+              "limits": {
+                "cpu": "1",
+                "ephemeral-storage": "512Mi",
+                "memory": "512Mi"
+              },
+              "requests": {
+                "cpu": "1",
+                "ephemeral-storage": "256Mi",
+                "memory": "512Mi"
+              }
+            },
+            "restartCount": 0,
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-08T06:34:01Z"
+              }
+            },
+            "user": {
+              "linux": {
+                "gid": 999,
+                "supplementalGroups": [
+                  999
+                ],
+                "uid": 999
+              }
+            },
+            "volumeMounts": [
+              {
+                "mountPath": "/data",
+                "name": "data"
+              },
+              {
+                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                "name": "kube-api-access-djn8b",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "role": "worker",
+      "name": "worker-9",
+      "node": "hokea-ms2-bd887c44eb-worker-9-node1",
+      "node_index": 1,
+      "env": {
+        "SCHEDULER_URL": "http://node-1.hokea-ms2-bd887c44eb-scheduler-peers.team-06.svc.cluster.local:8080",
+        "ARTIFACT_BASE_URL": "http://node-1.hokea-ms2-bd887c44eb-artifact-store-peers.team-06.svc.cluster.local:8081",
+        "POLL_INTERVAL_MS": "100",
+        "OPERATION_TIMEOUT_MS": "30000",
+        "ENABLE_TEST_HOOKS": "false"
+      },
+      "observed": {
+        "instance_id": "3cf3a04c-0a26-46f2-9459-8c3c96770bc8",
+        "running": true,
+        "gone": false,
+        "restart_policy": "Never",
+        "container_statuses": [
+          {
+            "allocatedResources": {
+              "cpu": "1",
+              "ephemeral-storage": "256Mi",
+              "memory": "512Mi"
+            },
+            "containerID": "containerd://ce209d4157ee3aee0ae02dc0f36aa58bfea642a07560b9d3ff7ef665c29291ac",
+            "image": "sha256:78c1d283eb912ce40bd91f6f5c67dda63342ed833fd3ae42972628890d202302",
+            "imageID": "ghcr.io/hasanlm23123/dag-worker@sha256:9d6fdf8737f8e966abef7552ecef046766de45f1b1f7ae5f3fa40451361aded9",
+            "lastState": {},
+            "name": "main",
+            "ready": true,
+            "resources": {
+              "limits": {
+                "cpu": "1",
+                "ephemeral-storage": "512Mi",
+                "memory": "512Mi"
+              },
+              "requests": {
+                "cpu": "1",
+                "ephemeral-storage": "256Mi",
+                "memory": "512Mi"
+              }
+            },
+            "restartCount": 0,
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-08T06:34:18Z"
+              }
+            },
+            "user": {
+              "linux": {
+                "gid": 999,
+                "supplementalGroups": [
+                  999
+                ],
+                "uid": 999
+              }
+            },
+            "volumeMounts": [
+              {
+                "mountPath": "/data",
+                "name": "data"
+              },
+              {
+                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                "name": "kube-api-access-7c485",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "role": "worker",
+      "name": "worker-10",
+      "node": "hokea-ms2-bd887c44eb-worker-10-node1",
+      "node_index": 1,
+      "env": {
+        "SCHEDULER_URL": "http://node-1.hokea-ms2-bd887c44eb-scheduler-peers.team-06.svc.cluster.local:8080",
+        "ARTIFACT_BASE_URL": "http://node-1.hokea-ms2-bd887c44eb-artifact-store-peers.team-06.svc.cluster.local:8081",
+        "POLL_INTERVAL_MS": "100",
+        "OPERATION_TIMEOUT_MS": "30000",
+        "ENABLE_TEST_HOOKS": "false"
+      },
+      "observed": {
+        "instance_id": "53c152e8-2784-4b46-a9be-33477e265ca6",
+        "running": true,
+        "gone": false,
+        "restart_policy": "Never",
+        "container_statuses": [
+          {
+            "allocatedResources": {
+              "cpu": "1",
+              "ephemeral-storage": "256Mi",
+              "memory": "512Mi"
+            },
+            "containerID": "containerd://2af93681af977930bab411c72da79488fc39a1ec4ccddcd3eb70778f3cdea0ec",
+            "image": "sha256:78c1d283eb912ce40bd91f6f5c67dda63342ed833fd3ae42972628890d202302",
+            "imageID": "ghcr.io/hasanlm23123/dag-worker@sha256:9d6fdf8737f8e966abef7552ecef046766de45f1b1f7ae5f3fa40451361aded9",
+            "lastState": {},
+            "name": "main",
+            "ready": true,
+            "resources": {
+              "limits": {
+                "cpu": "1",
+                "ephemeral-storage": "512Mi",
+                "memory": "512Mi"
+              },
+              "requests": {
+                "cpu": "1",
+                "ephemeral-storage": "256Mi",
+                "memory": "512Mi"
+              }
+            },
+            "restartCount": 0,
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-08T06:34:38Z"
+              }
+            },
+            "user": {
+              "linux": {
+                "gid": 999,
+                "supplementalGroups": [
+                  999
+                ],
+                "uid": 999
+              }
+            },
+            "volumeMounts": [
+              {
+                "mountPath": "/data",
+                "name": "data"
+              },
+              {
+                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                "name": "kube-api-access-jtlbz",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "cleanup_succeeded": true
+}

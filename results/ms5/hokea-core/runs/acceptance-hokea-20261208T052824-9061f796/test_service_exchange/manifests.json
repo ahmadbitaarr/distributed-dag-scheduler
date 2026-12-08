@@ -1,0 +1,35 @@
+{
+  "a2184aa4-41bd-44f8-89bb-5a808ebf9e47": {
+    "schema_version": 1,
+    "job_id": "a2184aa4-41bd-44f8-89bb-5a808ebf9e47",
+    "tasks": [
+      {
+        "task_id": "http-probe",
+        "operation": "fixture_add",
+        "parameters": {
+          "amount": 4
+        },
+        "parents": [],
+        "inputs": {
+          "value": {
+            "source": {
+              "key": "inputs/77f0f646-db32-4a2b-a068-74ef5de40da9/input",
+              "length": 1,
+              "sha256": "7902699be42c8a8e46fbbb4501726517e86b22c56a189f7625a6da49081b2451",
+              "media_type": "text/plain"
+            }
+          }
+        },
+        "outputs": [
+          "value"
+        ]
+      }
+    ],
+    "final_outputs": {
+      "result": {
+        "task_id": "http-probe",
+        "output_name": "value"
+      }
+    }
+  }
+}

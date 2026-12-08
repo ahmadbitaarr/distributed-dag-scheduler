@@ -1,0 +1,135 @@
+{
+  "config" : {
+    "heartbeat_every_ms" : 200,
+    "tasks_per_job" : 100,
+    "observers" : 10,
+    "jobs" : 80,
+    "observer_interval_ms" : 100,
+    "task_delay_ms" : 2000,
+    "workers" : 150,
+    "tasks" : 8000,
+    "lease_ms" : 1000
+  },
+  "progress" : {
+    "accepted_successes" : 8000,
+    "tasks_per_s" : 72.12908841330658,
+    "completed" : true,
+    "longest_gap_between_successes_ms" : 1119.488713,
+    "ideal_wall_s" : 108.0,
+    "submit_s" : 2.524056421,
+    "wall_s" : 110.912257121
+  },
+  "job_states" : {
+    "SUCCEEDED" : 80
+  },
+  "job_duration_s" : {
+    "n" : 80,
+    "p50" : 56.454826794,
+    "p99" : 110.360191878,
+    "p99.9" : 110.360191878,
+    "max" : 110.360191878
+  },
+  "renewal_gap_ms" : {
+    "n" : 80010,
+    "p50" : 200.160533,
+    "p99" : 226.657994,
+    "p99.9" : 355.279452,
+    "max" : 1009.691283
+  },
+  "round_trip_ms" : {
+    "claim" : {
+      "n" : 12012,
+      "p50" : 1.401105,
+      "p99" : 236.95016,
+      "p99.9" : 302.120581,
+      "max" : 333.111238
+    },
+    "final_metrics" : {
+      "n" : 1,
+      "p50" : 1.375602,
+      "p99" : 1.375602,
+      "p99.9" : 1.375602,
+      "max" : 1.375602
+    },
+    "health" : {
+      "n" : 1,
+      "p50" : 91.024154,
+      "p99" : 91.024154,
+      "p99.9" : 91.024154,
+      "max" : 91.024154
+    },
+    "heartbeat" : {
+      "n" : 72009,
+      "p50" : 0.938219,
+      "p99" : 26.52428,
+      "p99.9" : 127.818017,
+      "max" : 329.050828
+    },
+    "metrics" : {
+      "n" : 10687,
+      "p50" : 1.853067,
+      "p99" : 54.326928,
+      "p99.9" : 217.102121,
+      "max" : 308.062517
+    },
+    "report" : {
+      "n" : 8001,
+      "p50" : 2.786843,
+      "p99" : 99.64732,
+      "p99.9" : 238.737389,
+      "max" : 344.741456
+    },
+    "snapshot" : {
+      "n" : 80,
+      "p50" : 3.206018,
+      "p99" : 179.685699,
+      "p99.9" : 179.685699,
+      "max" : 179.685699
+    },
+    "start" : {
+      "n" : 8001,
+      "p50" : 1.072373,
+      "p99" : 98.025449,
+      "p99.9" : 135.422694,
+      "max" : 165.946638
+    },
+    "submit" : {
+      "n" : 80,
+      "p50" : 12.8761,
+      "p99" : 452.927815,
+      "p99.9" : 452.927815,
+      "max" : 452.927815
+    },
+    "upload" : {
+      "n" : 8001,
+      "p50" : 1.544507,
+      "p99" : 24.792892,
+      "p99.9" : 73.443236,
+      "max" : 466.544841
+    }
+  },
+  "client_counts" : {
+    "empty_claims" : 4011,
+    "renewal_gap_over_lease" : 1,
+    "renewals" : 72009,
+    "report_rejected_409_null" : 1
+  },
+  "scheduler_counters" : {
+    "accepted_jobs" : 80,
+    "accepted_logical_successes" : 8000,
+    "duplicate_reports" : 0,
+    "empty_claims" : 4011,
+    "expired_attempts" : 1,
+    "explicit_failed_attempts" : 0,
+    "lease_renewals" : 72009,
+    "rejected_reports" : 1,
+    "retries_assigned" : 1
+  },
+  "scheduler_tasks_by_state" : {
+    "ASSIGNED" : 0,
+    "BLOCKED" : 0,
+    "READY" : 0,
+    "RUNNING" : 0,
+    "SUCCEEDED" : 8000
+  }
+}

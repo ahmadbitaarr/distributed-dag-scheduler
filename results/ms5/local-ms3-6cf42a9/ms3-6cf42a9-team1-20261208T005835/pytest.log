@@ -1,0 +1,16 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.14, pytest-8.3.4, pluggy-1.7.0 -- /home/labib/ms5-venv/bin/python
+rootdir: /home/labib/ms3-check
+configfile: pytest.ini
+collecting ... collected 9 items / 2 deselected / 7 selected
+
+tests/integration/test_ms5_team1.py::test_the_same_task_always_gets_a_higher_attempt_number[failure-before-start] PASSED [ 14%]
+tests/integration/test_ms5_team1.py::test_the_same_task_always_gets_a_higher_attempt_number[failure-after-start] PASSED [ 28%]
+tests/integration/test_ms5_team1.py::test_the_same_task_always_gets_a_higher_attempt_number[expiry-before-start] PASSED [ 42%]
+tests/integration/test_ms5_team1.py::test_the_same_task_always_gets_a_higher_attempt_number[expiry-after-start] PASSED [ 57%]
+tests/integration/test_ms5_team1.py::test_a_repeated_start_returns_the_same_receipt_and_the_attempt_can_still_succeed PASSED [ 71%]
+tests/integration/test_ms5_team1.py::test_a_child_is_claimable_as_soon_as_its_parent_success_is_accepted PASSED [ 85%]
+tests/integration/test_ms5_team1.py::test_replays_return_saved_receipts_and_expired_reports_are_rejected_symmetrically PASSED [100%]
+
+======================= 7 passed, 2 deselected in 42.03s =======================
+exit 0

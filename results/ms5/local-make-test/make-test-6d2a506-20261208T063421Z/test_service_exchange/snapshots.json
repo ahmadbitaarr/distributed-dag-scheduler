@@ -1,0 +1,110 @@
+{
+  "367f597c-b774-4ea5-a4de-fe6eb4e877a4": {
+    "scheduler_run_id": "aa6092eb-47fa-451a-b48a-b51082b2597a",
+    "job_id": "367f597c-b774-4ea5-a4de-fe6eb4e877a4",
+    "state": "SUCCEEDED",
+    "accepted_elapsed_ns": 2222789941,
+    "completed_elapsed_ns": 2641718790,
+    "duration_ns": 418928849,
+    "tasks": {
+      "http-probe": {
+        "state": "SUCCEEDED",
+        "parents": [],
+        "satisfied_parents": [],
+        "ready_seq": 1,
+        "owner": null,
+        "owners": [],
+        "attempt_no": 1,
+        "attempts": [
+          {
+            "identity": {
+              "scheduler_run_id": "aa6092eb-47fa-451a-b48a-b51082b2597a",
+              "job_id": "367f597c-b774-4ea5-a4de-fe6eb4e877a4",
+              "task_id": "http-probe",
+              "attempt_no": 1,
+              "worker_session_id": "ef929ab7-acd2-4a2f-9a16-b70d721ca622"
+            },
+            "state": "SUCCEEDED",
+            "role": "ORIGINAL",
+            "backup_of_attempt_no": null,
+            "ready_elapsed_ns": 2224882201,
+            "assigned_elapsed_ns": 2302782363,
+            "started_elapsed_ns": 2434896449,
+            "finished_elapsed_ns": 2638067096,
+            "start_receipt": {
+              "scheduler_run_id": "aa6092eb-47fa-451a-b48a-b51082b2597a",
+              "scheduler_event_seq": 5,
+              "disposition": "ACCEPTED"
+            },
+            "report_receipt": {
+              "identity": {
+                "scheduler_run_id": "aa6092eb-47fa-451a-b48a-b51082b2597a",
+                "job_id": "367f597c-b774-4ea5-a4de-fe6eb4e877a4",
+                "task_id": "http-probe",
+                "attempt_no": 1,
+                "worker_session_id": "ef929ab7-acd2-4a2f-9a16-b70d721ca622"
+              },
+              "outcome": "SUCCESS",
+              "outputs": {
+                "value": {
+                  "key": "runs/aa6092eb-47fa-451a-b48a-b51082b2597a/jobs/367f597c-b774-4ea5-a4de-fe6eb4e877a4/tasks/http-probe/attempts/1/value",
+                  "length": 2,
+                  "sha256": "4fc82b26aecb47d2868c4efbe3581732a3e7cbcc6c2efb32062c08170a05eeb8",
+                  "media_type": "application/json"
+                }
+              },
+              "error": null
+            },
+            "report_ack": {
+              "scheduler_run_id": "aa6092eb-47fa-451a-b48a-b51082b2597a",
+              "scheduler_event_seq": 6,
+              "disposition": "ACCEPTED"
+            },
+            "last_alive_elapsed_ns": 2434899670,
+            "lease_deadline_elapsed_ns": 7434899670,
+            "lease_renewals": 0,
+            "output_prefix": "runs/aa6092eb-47fa-451a-b48a-b51082b2597a/jobs/367f597c-b774-4ea5-a4de-fe6eb4e877a4/tasks/http-probe/attempts/1/",
+            "inputs": {
+              "value": {
+                "key": "inputs/8f3a0920-49e1-444e-a662-f21a82ecba75/input",
+                "length": 1,
+                "sha256": "7902699be42c8a8e46fbbb4501726517e86b22c56a189f7625a6da49081b2451",
+                "media_type": "text/plain"
+              }
+            },
+            "cancelled_by_attempt_no": null,
+            "stop_first_sent_elapsed_ns": null,
+            "stop_deliveries": 0,
+            "stop_confirmation": null
+          }
+        ],
+        "outputs": {
+          "value": {
+            "key": "runs/aa6092eb-47fa-451a-b48a-b51082b2597a/jobs/367f597c-b774-4ea5-a4de-fe6eb4e877a4/tasks/http-probe/attempts/1/value",
+            "length": 2,
+            "sha256": "4fc82b26aecb47d2868c4efbe3581732a3e7cbcc6c2efb32062c08170a05eeb8",
+            "media_type": "application/json"
+          }
+        },
+        "winner_attempt_no": 1,
+        "failure_count": 0,
+        "permanent_failure": false,
+        "speculation": null
+      }
+    },
+    "counts": {
+      "SUCCEEDED": 1
+    },
+    "outputs": {
+      "result": {
+        "key": "runs/aa6092eb-47fa-451a-b48a-b51082b2597a/jobs/367f597c-b774-4ea5-a4de-fe6eb4e877a4/tasks/http-probe/attempts/1/value",
+        "length": 2,
+        "sha256": "4fc82b26aecb47d2868c4efbe3581732a3e7cbcc6c2efb32062c08170a05eeb8",
+        "media_type": "application/json"
+      }
+    },
+    "snapshot_event_seq": 7,
+    "failed_elapsed_ns": null,
+    "failed_task_id": null
+  }
+}

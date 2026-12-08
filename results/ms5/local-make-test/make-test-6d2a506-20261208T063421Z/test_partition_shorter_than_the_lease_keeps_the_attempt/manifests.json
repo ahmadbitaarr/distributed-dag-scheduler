@@ -1,0 +1,27 @@
+{
+  "5ee2df42-4075-42d2-8877-53395366b1d5": {
+    "schema_version": 1,
+    "job_id": "5ee2df42-4075-42d2-8877-53395366b1d5",
+    "tasks": [
+      {
+        "task_id": "X",
+        "operation": "fixture_write",
+        "parameters": {
+          "delay_ms": 4000,
+          "value": 3
+        },
+        "parents": [],
+        "inputs": {},
+        "outputs": [
+          "value"
+        ]
+      }
+    ],
+    "final_outputs": {
+      "result": {
+        "task_id": "X",
+        "output_name": "value"
+      }
+    }
+  }
+}

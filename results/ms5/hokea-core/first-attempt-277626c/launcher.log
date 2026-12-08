@@ -1,0 +1,761 @@
+hokea: shipping 10 file(s) and starting the runner Job hokea-test-20261208-000716-e768 in team-06-clients (servers will run in team-06)
+hokea: runner pod is being created...
+hokea: streaming pytest output from pod hokea-test-20261208-000716-e768-tf9jx (Ctrl-C detaches; the Job keeps running)
+hokea runner: running: pytest -v -rA
+============================= test session starts ==============================
+platform linux -- Python 3.12.13, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python
+cachedir: .pytest_cache
+rootdir: /project
+configfile: pytest.ini
+testpaths: test_entry.py
+plugins: hokea-0.1.0
+collecting ... collected 87 items
+
+test_entry.py::test_service_exchange PASSED                              [  1%]
+hokea: still waiting for pytest to finish (pod phase Running)
+test_entry.py::test_committed_functional_workload PASSED                 [  2%]
+test_entry.py::test_worker_crash_reassignment PASSED                     [  3%]
+hokea: still waiting for pytest to finish (pod phase Running)
+test_entry.py::test_dead_worker_task_rerun_within_budget PASSED          [  4%]
+hokea: still waiting for pytest to finish (pod phase Running)
+test_entry.py::test_crash_at_each_attempt_stage_is_recovered[before_start] PASSED [  5%]
+test_entry.py::test_crash_at_each_attempt_stage_is_recovered[operation] PASSED [  6%]
+hokea: still waiting for pytest to finish (pod phase Running)
+test_entry.py::test_crash_at_each_attempt_stage_is_recovered[before_report] PASSED [  8%]
+test_entry.py::test_restarted_worker_is_a_new_session_and_the_old_identity_stays_dead PASSED [  9%]
+hokea: still waiting for pytest to finish (pod phase Running)
+test_entry.py::test_slow_worker_with_heartbeats_keeps_its_task PASSED    [ 10%]
+test_entry.py::test_health_and_run_header PASSED                         [ 11%]
+test_entry.py::test_endpoint_errors_are_structured PASSED                [ 12%]
+test_entry.py::test_request_body_limit_is_413 PASSED                     [ 13%]
+test_entry.py::test_stale_run_is_rejected_everywhere PASSED              [ 14%]
+hokea: still waiting for pytest to finish (pod phase Running)
+test_entry.py::test_source_descriptors_are_verified_before_acceptance PASSED [ 16%]
+test_entry.py::test_storage_unavailable_is_transient_and_accepts_nothing PASSED [ 17%]
+test_entry.py::test_counters_gauges_and_snapshot_sequence_are_consistent PASSED [ 18%]
+test_entry.py::test_rejected_commands_do_not_change_snapshots PASSED     [ 19%]
+hokea: still waiting for pytest to finish (pod phase Running)
+test_entry.py::test_functional_multiple_jobs_workers PASSED              [ 20%]
+test_entry.py::test_join_and_independent_branch_concurrency PASSED       [ 21%]
+test_entry.py::test_multiple_roots_sinks_and_all_tasks_required PASSED   [ 22%]
+hokea: still waiting for pytest to finish (pod phase Running)
+test_entry.py::test_simultaneous_claims_and_session_single_slot PASSED   [ 24%]
+test_entry.py::test_submission_and_claim_receipts PASSED                 [ 25%]
+test_entry.py::test_cached_empty_claim_stays_empty PASSED                [ 26%]
+test_entry.py::test_real_worker_failure_attempt_two PASSED               [ 27%]
+hokea: still waiting for pytest to finish (pod phase Running)
+test_entry.py::test_duplicate_conflicting_stale_reports_and_retry PASSED [ 28%]
+test_entry.py::test_success_requires_published_correct_outputs PASSED    [ 29%]
+test_entry.py::test_artifact_staging_atomic_publication_and_conflicts PASSED [ 31%]
+test_entry.py::test_invalid_dags_never_accepted[cycle] PASSED            [ 32%]
+test_entry.py::test_invalid_dags_never_accepted[duplicate] PASSED        [ 33%]
+hokea: still waiting for pytest to finish (pod phase Running)
+test_entry.py::test_invalid_dags_never_accepted[unknown_parent] PASSED   [ 34%]
+test_entry.py::test_invalid_dags_never_accepted[self] PASSED             [ 35%]
+test_entry.py::test_invalid_dags_never_accepted[duplicate_parent] PASSED [ 36%]
+test_entry.py::test_invalid_dags_never_accepted[bad_binding] PASSED      [ 37%]
+test_entry.py::test_invalid_dags_never_accepted[operation] PASSED        [ 39%]
+test_entry.py::test_invalid_dags_never_accepted[empty] PASSED            [ 40%]
+hokea: still waiting for pytest to finish (pod phase Running)
+test_entry.py::test_invalid_dags_never_accepted[too_many] PASSED         [ 41%]
+test_entry.py::test_strict_json_types_and_unknown_fields PASSED          [ 42%]
+test_entry.py::test_a_backup_beats_a_slowed_worker_and_the_loser_is_stopped PASSED [ 43%]
+hokea: still waiting for pytest to finish (pod phase Running)
+test_entry.py::test_the_original_wins_when_its_backup_is_slower_and_the_backup_is_stopped PASSED [ 44%]
+test_entry.py::test_a_backup_that_loses_its_lease_leaves_the_original_running_without_requeue PASSED [ 45%]
+hokea: still waiting for pytest to finish (pod phase Running)
+test_entry.py::test_a_permanent_failure_fails_the_job_and_cancels_blocked_descendants PASSED [ 47%]
+test_entry.py::test_a_retryable_failure_is_retried_and_counted PASSED    [ 48%]
+test_entry.py::test_crash_recovery_without_a_backup_still_requeues_after_the_lease PASSED [ 49%]
+hokea: still waiting for pytest to finish (pod phase Running)
+test_entry.py::test_either_copy_wins_and_the_child_reads_its_bytes[original] PASSED [ 50%]
+test_entry.py::test_either_copy_wins_and_the_child_reads_its_bytes[backup] PASSED [ 51%]
+test_entry.py::test_two_valid_reports_race_and_exactly_one_is_accepted PASSED [ 52%]
+test_entry.py::test_a_delayed_backup_start_after_the_original_won_is_rejected PASSED [ 54%]
+test_entry.py::test_the_same_task_always_gets_a_higher_attempt_number[failure-before-start] PASSED [ 55%]
+hokea: still waiting for pytest to finish (pod phase Running)
+test_entry.py::test_the_same_task_always_gets_a_higher_attempt_number[failure-after-start] PASSED [ 56%]
+test_entry.py::test_the_same_task_always_gets_a_higher_attempt_number[expiry-before-start] PASSED [ 57%]
+test_entry.py::test_the_same_task_always_gets_a_higher_attempt_number[expiry-after-start] PASSED [ 58%]
+test_entry.py::test_a_repeated_start_returns_the_same_receipt_and_the_attempt_can_still_succeed PASSED [ 59%]
+hokea: still waiting for pytest to finish (pod phase Running)
+test_entry.py::test_a_child_is_claimable_as_soon_as_its_parent_success_is_accepted FAILED [ 60%]
+test_entry.py::test_replays_return_saved_receipts_and_expired_reports_are_rejected_symmetrically PASSED [ 62%]
+test_entry.py::test_children_released_together_are_queued_in_task_id_order PASSED [ 63%]
+test_entry.py::test_a_worker_operation_timeout_is_a_reported_failure_not_a_lease_expiry PASSED [ 64%]
+test_entry.py::test_sample_history_is_valid ERROR                        [ 65%]
+test_entry.py::test_missing_start_event_is_detected ERROR                [ 66%]
+test_entry.py::test_sequence_gap_is_detected ERROR                       [ 67%]
+test_entry.py::test_duplicate_logical_completion_is_detected ERROR       [ 68%]
+test_entry.py::test_child_assigned_before_parent_success_is_detected ERROR [ 70%]
+test_entry.py::test_success_from_non_owner_is_detected ERROR             [ 71%]
+test_entry.py::test_success_from_expired_attempt_is_detected ERROR       [ 72%]
+test_entry.py::test_expiry_of_a_non_owner_is_detected ERROR              [ 73%]
+test_entry.py::test_success_without_success_report_is_detected ERROR     [ 74%]
+test_entry.py::test_early_job_completion_is_detected ERROR               [ 75%]
+test_entry.py::test_two_active_owners_are_detected ERROR                 [ 77%]
+test_entry.py::test_worker_operation_without_matching_ack_is_detected ERROR [ 78%]
+test_entry.py::test_snapshot_disagreeing_with_history_is_detected ERROR  [ 79%]
+test_entry.py::test_offline_checker_detects_truncated_export FAILED      [ 80%]
+test_entry.py::test_snapshot_older_than_history_is_consistent ERROR      [ 81%]
+test_entry.py::test_older_snapshot_still_detects_a_missing_covered_success ERROR [ 82%]
+test_entry.py::test_ms5_histories_are_valid[backup_wins] PASSED          [ 83%]
+test_entry.py::test_ms5_histories_are_valid[original_wins] PASSED        [ 85%]
+test_entry.py::test_ms5_histories_are_valid[permanent_failure] PASSED    [ 86%]
+test_entry.py::test_ms5_samples_show_one_winner_and_a_stopped_loser PASSED [ 87%]
+test_entry.py::test_third_owner_is_detected PASSED                       [ 88%]
+test_entry.py::test_unmarked_second_owner_is_detected PASSED             [ 89%]
+test_entry.py::test_backup_on_the_same_worker_is_detected PASSED         [ 90%]
+test_entry.py::test_backup_naming_a_dead_original_is_detected PASSED     [ 91%]
+test_entry.py::test_two_winners_are_detected PASSED                      [ 93%]
+test_entry.py::test_child_reading_the_losers_bytes_is_detected PASSED    [ 94%]
+test_entry.py::test_child_bytes_are_also_checked_in_the_snapshot PASSED  [ 95%]
+test_entry.py::test_cancellation_before_any_success_is_detected PASSED   [ 96%]
+test_entry.py::test_winner_leaving_a_copy_live_is_detected PASSED        [ 97%]
+test_entry.py::test_late_success_from_the_cancelled_loser_is_detected PASSED [ 98%]
+test_entry.py::test_completion_after_a_job_failure_is_detected PASSED    [100%]
+
+==================================== ERRORS ====================================
+________________ ERROR at setup of test_sample_history_is_valid ________________
+
+    @pytest.fixture
+    def history():
+>       events = [json.loads(line) for line in (SAMPLE / "events.jsonl").read_text().splitlines()]
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+_project/tests/unit/test_history_checks.py:19: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.12/pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/project/_project/results/handoffs/step-08/sample-history/events.jsonl')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/project/_project/results/handoffs/step-08/sample-history/events.jsonl'
+
+/usr/local/lib/python3.12/pathlib.py:1013: FileNotFoundError
+____________ ERROR at setup of test_missing_start_event_is_detected ____________
+
+    @pytest.fixture
+    def history():
+>       events = [json.loads(line) for line in (SAMPLE / "events.jsonl").read_text().splitlines()]
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+_project/tests/unit/test_history_checks.py:19: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.12/pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/project/_project/results/handoffs/step-08/sample-history/events.jsonl')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/project/_project/results/handoffs/step-08/sample-history/events.jsonl'
+
+/usr/local/lib/python3.12/pathlib.py:1013: FileNotFoundError
+_______________ ERROR at setup of test_sequence_gap_is_detected ________________
+
+    @pytest.fixture
+    def history():
+>       events = [json.loads(line) for line in (SAMPLE / "events.jsonl").read_text().splitlines()]
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+_project/tests/unit/test_history_checks.py:19: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.12/pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/project/_project/results/handoffs/step-08/sample-history/events.jsonl')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/project/_project/results/handoffs/step-08/sample-history/events.jsonl'
+
+/usr/local/lib/python3.12/pathlib.py:1013: FileNotFoundError
+_______ ERROR at setup of test_duplicate_logical_completion_is_detected ________
+
+    @pytest.fixture
+    def history():
+>       events = [json.loads(line) for line in (SAMPLE / "events.jsonl").read_text().splitlines()]
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+_project/tests/unit/test_history_checks.py:19: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.12/pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/project/_project/results/handoffs/step-08/sample-history/events.jsonl')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/project/_project/results/handoffs/step-08/sample-history/events.jsonl'
+
+/usr/local/lib/python3.12/pathlib.py:1013: FileNotFoundError
+___ ERROR at setup of test_child_assigned_before_parent_success_is_detected ____
+
+    @pytest.fixture
+    def history():
+>       events = [json.loads(line) for line in (SAMPLE / "events.jsonl").read_text().splitlines()]
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+_project/tests/unit/test_history_checks.py:19: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.12/pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/project/_project/results/handoffs/step-08/sample-history/events.jsonl')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/project/_project/results/handoffs/step-08/sample-history/events.jsonl'
+
+/usr/local/lib/python3.12/pathlib.py:1013: FileNotFoundError
+__________ ERROR at setup of test_success_from_non_owner_is_detected ___________
+
+    @pytest.fixture
+    def history():
+>       events = [json.loads(line) for line in (SAMPLE / "events.jsonl").read_text().splitlines()]
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+_project/tests/unit/test_history_checks.py:19: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.12/pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/project/_project/results/handoffs/step-08/sample-history/events.jsonl')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/project/_project/results/handoffs/step-08/sample-history/events.jsonl'
+
+/usr/local/lib/python3.12/pathlib.py:1013: FileNotFoundError
+_______ ERROR at setup of test_success_from_expired_attempt_is_detected ________
+
+    @pytest.fixture
+    def history():
+>       events = [json.loads(line) for line in (SAMPLE / "events.jsonl").read_text().splitlines()]
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+_project/tests/unit/test_history_checks.py:19: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.12/pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/project/_project/results/handoffs/step-08/sample-history/events.jsonl')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/project/_project/results/handoffs/step-08/sample-history/events.jsonl'
+
+/usr/local/lib/python3.12/pathlib.py:1013: FileNotFoundError
+___________ ERROR at setup of test_expiry_of_a_non_owner_is_detected ___________
+
+    @pytest.fixture
+    def history():
+>       events = [json.loads(line) for line in (SAMPLE / "events.jsonl").read_text().splitlines()]
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+_project/tests/unit/test_history_checks.py:19: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.12/pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/project/_project/results/handoffs/step-08/sample-history/events.jsonl')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/project/_project/results/handoffs/step-08/sample-history/events.jsonl'
+
+/usr/local/lib/python3.12/pathlib.py:1013: FileNotFoundError
+______ ERROR at setup of test_success_without_success_report_is_detected _______
+
+    @pytest.fixture
+    def history():
+>       events = [json.loads(line) for line in (SAMPLE / "events.jsonl").read_text().splitlines()]
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+_project/tests/unit/test_history_checks.py:19: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.12/pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/project/_project/results/handoffs/step-08/sample-history/events.jsonl')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/project/_project/results/handoffs/step-08/sample-history/events.jsonl'
+
+/usr/local/lib/python3.12/pathlib.py:1013: FileNotFoundError
+___________ ERROR at setup of test_early_job_completion_is_detected ____________
+
+    @pytest.fixture
+    def history():
+>       events = [json.loads(line) for line in (SAMPLE / "events.jsonl").read_text().splitlines()]
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+_project/tests/unit/test_history_checks.py:19: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.12/pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/project/_project/results/handoffs/step-08/sample-history/events.jsonl')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/project/_project/results/handoffs/step-08/sample-history/events.jsonl'
+
+/usr/local/lib/python3.12/pathlib.py:1013: FileNotFoundError
+____________ ERROR at setup of test_two_active_owners_are_detected _____________
+
+    @pytest.fixture
+    def history():
+>       events = [json.loads(line) for line in (SAMPLE / "events.jsonl").read_text().splitlines()]
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+_project/tests/unit/test_history_checks.py:19: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.12/pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/project/_project/results/handoffs/step-08/sample-history/events.jsonl')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/project/_project/results/handoffs/step-08/sample-history/events.jsonl'
+
+/usr/local/lib/python3.12/pathlib.py:1013: FileNotFoundError
+___ ERROR at setup of test_worker_operation_without_matching_ack_is_detected ___
+
+    @pytest.fixture
+    def history():
+>       events = [json.loads(line) for line in (SAMPLE / "events.jsonl").read_text().splitlines()]
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+_project/tests/unit/test_history_checks.py:19: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.12/pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/project/_project/results/handoffs/step-08/sample-history/events.jsonl')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/project/_project/results/handoffs/step-08/sample-history/events.jsonl'
+
+/usr/local/lib/python3.12/pathlib.py:1013: FileNotFoundError
+_____ ERROR at setup of test_snapshot_disagreeing_with_history_is_detected _____
+
+    @pytest.fixture
+    def history():
+>       events = [json.loads(line) for line in (SAMPLE / "events.jsonl").read_text().splitlines()]
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+_project/tests/unit/test_history_checks.py:19: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.12/pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/project/_project/results/handoffs/step-08/sample-history/events.jsonl')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/project/_project/results/handoffs/step-08/sample-history/events.jsonl'
+
+/usr/local/lib/python3.12/pathlib.py:1013: FileNotFoundError
+_______ ERROR at setup of test_snapshot_older_than_history_is_consistent _______
+
+    @pytest.fixture
+    def history():
+>       events = [json.loads(line) for line in (SAMPLE / "events.jsonl").read_text().splitlines()]
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+_project/tests/unit/test_history_checks.py:19: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.12/pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/project/_project/results/handoffs/step-08/sample-history/events.jsonl')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/project/_project/results/handoffs/step-08/sample-history/events.jsonl'
+
+/usr/local/lib/python3.12/pathlib.py:1013: FileNotFoundError
+_ ERROR at setup of test_older_snapshot_still_detects_a_missing_covered_success _
+
+    @pytest.fixture
+    def history():
+>       events = [json.loads(line) for line in (SAMPLE / "events.jsonl").read_text().splitlines()]
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+_project/tests/unit/test_history_checks.py:19: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.12/pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/project/_project/results/handoffs/step-08/sample-history/events.jsonl')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/project/_project/results/handoffs/step-08/sample-history/events.jsonl'
+
+/usr/local/lib/python3.12/pathlib.py:1013: FileNotFoundError
+=================================== FAILURES ===================================
+_____ test_a_child_is_claimable_as_soon_as_its_parent_success_is_accepted ______
+
+configured = <function configured.<locals>.start at 0x71dc6a48a2a0>
+
+    def test_a_child_is_claimable_as_soon_as_its_parent_success_is_accepted(configured):
+        """4.2.2: there is no dependency-propagation scan. The accepting command releases the child."""
+        system, _ = configured()
+        api = system.api
+        m = manifest([task("P"), task("C", "fixture_add", ["P"], {"value": binding("P")}, amount=1)])
+        job = api.submit(m)
+        _, p = api.claim()
+        assert who(p) == (job, "P", 1)
+        assert api.start(p)[0] == 200
+        output = api.put("3", p["output_prefix"] + "value")
+        status, receipt = api.report(p, outputs={"value": output})
+        returned = time.monotonic()
+        assert status == 200
+        code, c = api.claim()
+        claimed = time.monotonic()
+        assert code == 200 and who(c) == (job, "C", 1)
+        snapshot = api.status(job)
+        parent_finished = snapshot["tasks"]["P"]["attempts"][0]["finished_elapsed_ns"]
+        child_ready = snapshot["tasks"]["C"]["attempts"][0]["ready_elapsed_ns"]
+        events = api.events()
+        released = next(e for e in events if e["event_type"] == "dependency_satisfied")
+        assert released["parent_success_event_seq"] == receipt["scheduler_event_seq"]
+        result = {"client_ms_from_parent_ack_to_child_claim": (claimed - returned) * 1000,
+                  "scheduler_ns_from_parent_acceptance_to_child_ready": child_ready - parent_finished,
+                  "parent_success_event_seq": receipt["scheduler_event_seq"],
+                  "dependency_satisfied_event_seq": released["scheduler_event_seq"]}
+        record(system, "child-release.json", result)
+>       assert 0 <= result["scheduler_ns_from_parent_acceptance_to_child_ready"] < 50_000_000
+E       assert 59301672 < 50000000
+
+_project/tests/integration/test_ms5_team1.py:142: AssertionError
+________________ test_offline_checker_detects_truncated_export _________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_offline_checker_detects_t0')
+
+    def test_offline_checker_detects_truncated_export(tmp_path):
+        target = tmp_path / "evidence"
+>       shutil.copytree(SAMPLE, target)
+
+_project/tests/unit/test_history_checks.py:140: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+src = PosixPath('/project/_project/results/handoffs/step-08/sample-history')
+dst = PosixPath('/tmp/pytest-of-root/pytest-0/test_offline_checker_detects_t0/evidence')
+symlinks = False, ignore = None
+copy_function = <function copy2 at 0x71dc6c2fe3e0>
+ignore_dangling_symlinks = False, dirs_exist_ok = False
+
+    def copytree(src, dst, symlinks=False, ignore=None, copy_function=copy2,
+                 ignore_dangling_symlinks=False, dirs_exist_ok=False):
+        """Recursively copy a directory tree and return the destination directory.
+    
+        If exception(s) occur, an Error is raised with a list of reasons.
+    
+        If the optional symlinks flag is true, symbolic links in the
+        source tree result in symbolic links in the destination tree; if
+        it is false, the contents of the files pointed to by symbolic
+        links are copied. If the file pointed to by the symlink doesn't
+        exist, an exception will be added in the list of errors raised in
+        an Error exception at the end of the copy process.
+    
+        You can set the optional ignore_dangling_symlinks flag to true if you
+        want to silence this exception. Notice that this has no effect on
+        platforms that don't support os.symlink.
+    
+        The optional ignore argument is a callable. If given, it
+        is called with the `src` parameter, which is the directory
+        being visited by copytree(), and `names` which is the list of
+        `src` contents, as returned by os.listdir():
+    
+            callable(src, names) -> ignored_names
+    
+        Since copytree() is called recursively, the callable will be
+        called once for each directory that is copied. It returns a
+        list of names relative to the `src` directory that should
+        not be copied.
+    
+        The optional copy_function argument is a callable that will be used
+        to copy each file. It will be called with the source path and the
+        destination path as arguments. By default, copy2() is used, but any
+        function that supports the same signature (like copy()) can be used.
+    
+        If dirs_exist_ok is false (the default) and `dst` already exists, a
+        `FileExistsError` is raised. If `dirs_exist_ok` is true, the copying
+        operation will continue if it encounters existing directories, and files
+        within the `dst` tree will be overwritten by corresponding files from the
+        `src` tree.
+        """
+        sys.audit("shutil.copytree", src, dst)
+>       with os.scandir(src) as itr:
+             ^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/project/_project/results/handoffs/step-08/sample-history'
+
+/usr/local/lib/python3.12/shutil.py:598: FileNotFoundError
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED test_entry.py::test_service_exchange
+PASSED test_entry.py::test_committed_functional_workload
+PASSED test_entry.py::test_worker_crash_reassignment
+PASSED test_entry.py::test_dead_worker_task_rerun_within_budget
+PASSED test_entry.py::test_crash_at_each_attempt_stage_is_recovered[before_start]
+PASSED test_entry.py::test_crash_at_each_attempt_stage_is_recovered[operation]
+PASSED test_entry.py::test_crash_at_each_attempt_stage_is_recovered[before_report]
+PASSED test_entry.py::test_restarted_worker_is_a_new_session_and_the_old_identity_stays_dead
+PASSED test_entry.py::test_slow_worker_with_heartbeats_keeps_its_task
+PASSED test_entry.py::test_health_and_run_header
+PASSED test_entry.py::test_endpoint_errors_are_structured
+PASSED test_entry.py::test_request_body_limit_is_413
+PASSED test_entry.py::test_stale_run_is_rejected_everywhere
+PASSED test_entry.py::test_source_descriptors_are_verified_before_acceptance
+PASSED test_entry.py::test_storage_unavailable_is_transient_and_accepts_nothing
+PASSED test_entry.py::test_counters_gauges_and_snapshot_sequence_are_consistent
+PASSED test_entry.py::test_rejected_commands_do_not_change_snapshots
+PASSED test_entry.py::test_functional_multiple_jobs_workers
+PASSED test_entry.py::test_join_and_independent_branch_concurrency
+PASSED test_entry.py::test_multiple_roots_sinks_and_all_tasks_required
+PASSED test_entry.py::test_simultaneous_claims_and_session_single_slot
+PASSED test_entry.py::test_submission_and_claim_receipts
+PASSED test_entry.py::test_cached_empty_claim_stays_empty
+PASSED test_entry.py::test_real_worker_failure_attempt_two
+PASSED test_entry.py::test_duplicate_conflicting_stale_reports_and_retry
+PASSED test_entry.py::test_success_requires_published_correct_outputs
+PASSED test_entry.py::test_artifact_staging_atomic_publication_and_conflicts
+PASSED test_entry.py::test_invalid_dags_never_accepted[cycle]
+PASSED test_entry.py::test_invalid_dags_never_accepted[duplicate]
+PASSED test_entry.py::test_invalid_dags_never_accepted[unknown_parent]
+PASSED test_entry.py::test_invalid_dags_never_accepted[self]
+PASSED test_entry.py::test_invalid_dags_never_accepted[duplicate_parent]
+PASSED test_entry.py::test_invalid_dags_never_accepted[bad_binding]
+PASSED test_entry.py::test_invalid_dags_never_accepted[operation]
+PASSED test_entry.py::test_invalid_dags_never_accepted[empty]
+PASSED test_entry.py::test_invalid_dags_never_accepted[too_many]
+PASSED test_entry.py::test_strict_json_types_and_unknown_fields
+PASSED test_entry.py::test_a_backup_beats_a_slowed_worker_and_the_loser_is_stopped
+PASSED test_entry.py::test_the_original_wins_when_its_backup_is_slower_and_the_backup_is_stopped
+PASSED test_entry.py::test_a_backup_that_loses_its_lease_leaves_the_original_running_without_requeue
+PASSED test_entry.py::test_a_permanent_failure_fails_the_job_and_cancels_blocked_descendants
+PASSED test_entry.py::test_a_retryable_failure_is_retried_and_counted
+PASSED test_entry.py::test_crash_recovery_without_a_backup_still_requeues_after_the_lease
+PASSED test_entry.py::test_either_copy_wins_and_the_child_reads_its_bytes[original]
+PASSED test_entry.py::test_either_copy_wins_and_the_child_reads_its_bytes[backup]
+PASSED test_entry.py::test_two_valid_reports_race_and_exactly_one_is_accepted
+PASSED test_entry.py::test_a_delayed_backup_start_after_the_original_won_is_rejected
+PASSED test_entry.py::test_the_same_task_always_gets_a_higher_attempt_number[failure-before-start]
+PASSED test_entry.py::test_the_same_task_always_gets_a_higher_attempt_number[failure-after-start]
+PASSED test_entry.py::test_the_same_task_always_gets_a_higher_attempt_number[expiry-before-start]
+PASSED test_entry.py::test_the_same_task_always_gets_a_higher_attempt_number[expiry-after-start]
+PASSED test_entry.py::test_a_repeated_start_returns_the_same_receipt_and_the_attempt_can_still_succeed
+PASSED test_entry.py::test_replays_return_saved_receipts_and_expired_reports_are_rejected_symmetrically
+PASSED test_entry.py::test_children_released_together_are_queued_in_task_id_order
+PASSED test_entry.py::test_a_worker_operation_timeout_is_a_reported_failure_not_a_lease_expiry
+PASSED test_entry.py::test_ms5_histories_are_valid[backup_wins]
+PASSED test_entry.py::test_ms5_histories_are_valid[original_wins]
+PASSED test_entry.py::test_ms5_histories_are_valid[permanent_failure]
+PASSED test_entry.py::test_ms5_samples_show_one_winner_and_a_stopped_loser
+PASSED test_entry.py::test_third_owner_is_detected
+PASSED test_entry.py::test_unmarked_second_owner_is_detected
+PASSED test_entry.py::test_backup_on_the_same_worker_is_detected
+PASSED test_entry.py::test_backup_naming_a_dead_original_is_detected
+PASSED test_entry.py::test_two_winners_are_detected
+PASSED test_entry.py::test_child_reading_the_losers_bytes_is_detected
+PASSED test_entry.py::test_child_bytes_are_also_checked_in_the_snapshot
+PASSED test_entry.py::test_cancellation_before_any_success_is_detected
+PASSED test_entry.py::test_winner_leaving_a_copy_live_is_detected
+PASSED test_entry.py::test_late_success_from_the_cancelled_loser_is_detected
+PASSED test_entry.py::test_completion_after_a_job_failure_is_detected
+ERROR test_entry.py::test_sample_history_is_valid - FileNotFoundError: [Errno...
+ERROR test_entry.py::test_missing_start_event_is_detected - FileNotFoundError...
+ERROR test_entry.py::test_sequence_gap_is_detected - FileNotFoundError: [Errn...
+ERROR test_entry.py::test_duplicate_logical_completion_is_detected - FileNotF...
+ERROR test_entry.py::test_child_assigned_before_parent_success_is_detected - ...
+ERROR test_entry.py::test_success_from_non_owner_is_detected - FileNotFoundEr...
+ERROR test_entry.py::test_success_from_expired_attempt_is_detected - FileNotF...
+ERROR test_entry.py::test_expiry_of_a_non_owner_is_detected - FileNotFoundErr...
+ERROR test_entry.py::test_success_without_success_report_is_detected - FileNo...
+ERROR test_entry.py::test_early_job_completion_is_detected - FileNotFoundErro...
+ERROR test_entry.py::test_two_active_owners_are_detected - FileNotFoundError:...
+ERROR test_entry.py::test_worker_operation_without_matching_ack_is_detected
+ERROR test_entry.py::test_snapshot_disagreeing_with_history_is_detected - Fil...
+ERROR test_entry.py::test_snapshot_older_than_history_is_consistent - FileNot...
+ERROR test_entry.py::test_older_snapshot_still_detects_a_missing_covered_success
+FAILED test_entry.py::test_a_child_is_claimable_as_soon_as_its_parent_success_is_accepted
+FAILED test_entry.py::test_offline_checker_detects_truncated_export - FileNot...
+============= 2 failed, 70 passed, 15 errors in 1028.34s (0:17:08) =============
+hokea runner: pytest exited 1; artifacts ready — holding up to 600s for the launcher to copy runs/ out
+hokea: copied 1 run(s) into ./runs/: acceptance-hokea-20261208T050719-8d5a6c31
+hokea runner: copy-out confirmed; exiting
+hokea: pytest exited 1 — the output above is pytest's own

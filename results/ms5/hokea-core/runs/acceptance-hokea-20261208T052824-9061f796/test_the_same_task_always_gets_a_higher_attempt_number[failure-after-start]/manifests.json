@@ -1,0 +1,52 @@
+{
+  "27effe3c-4d54-4d62-a973-c0c37a3e2420": {
+    "schema_version": 1,
+    "job_id": "27effe3c-4d54-4d62-a973-c0c37a3e2420",
+    "tasks": [
+      {
+        "task_id": "X",
+        "operation": "fixture_write",
+        "parameters": {
+          "delay_ms": 100,
+          "value": 3
+        },
+        "parents": [],
+        "inputs": {},
+        "outputs": [
+          "value"
+        ]
+      }
+    ],
+    "final_outputs": {
+      "result": {
+        "task_id": "X",
+        "output_name": "value"
+      }
+    }
+  },
+  "4753d6a9-f4e0-4a47-a505-0c975e42b926": {
+    "schema_version": 1,
+    "job_id": "4753d6a9-f4e0-4a47-a505-0c975e42b926",
+    "tasks": [
+      {
+        "task_id": "X",
+        "operation": "fixture_write",
+        "parameters": {
+          "delay_ms": 100,
+          "value": 3
+        },
+        "parents": [],
+        "inputs": {},
+        "outputs": [
+          "value"
+        ]
+      }
+    ],
+    "final_outputs": {
+      "result": {
+        "task_id": "X",
+        "output_name": "value"
+      }
+    }
+  }
+}

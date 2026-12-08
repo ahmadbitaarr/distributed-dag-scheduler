@@ -1,5 +1,36 @@
 # Hokea orchestration
 
+## MS5 (December 8, 2026)
+
+**Status.** Both MS5 suites pass on the course cluster (`team-06`), with the public images pinned by digest: `core` 87 of 87 at `769aae6`, and `benchmark` 8 of 8 at `6d2a506` (pooled p99 ratio 1.0040). Every run, including the earlier attempts, is listed in `results/ms5/README.md`.
+
+**Suites.** `package_runner.py --suite` chooses what the runner ships:
+
+| Suite | Contents | Payload |
+|---|---|---|
+| `core` | Every correctness test that can run through Kubernetes: the MS3 cluster tests, the lease crash tests, `test_api.py`, `test_system.py` (except the video pipeline), the MS5 runtime, protocol and Team 1 tests, and the history-checker unit tests | about 320 KB |
+| `benchmark` | The MS5 p99 experiment: calibration, alternating healthy and slow fleets, scoring | about 112 KB |
+| `ms3` (default) | The four MS3 cluster tests | about 127 KB |
+
+`core` leaves out what Kubernetes or the payload cannot carry:
+- SIGSTOP pauses (Kubernetes cannot pause a Pod, so `kill_worker` is a forced Pod deletion);
+- per-link message faults and partitions (the fault proxy is in-process);
+- scheduler restarts;
+- the 1.5 MB video fixture, which exceeds the 900 KB budget.
+
+These run in the native suite (`make test`).
+
+**What changed in the adapter.**
+- **Per-test settings.** The scheduler and store settings a test sets in its environment (`LEASE_TIMEOUT_MS`, `SPECULATION_*`, `MAX_TASK_FAILURES`, `RECLAIM_OBJECTS`, `MAX_STORE_BYTES`) are forwarded to the cluster services (`SCHEDULER_SETTINGS`, `STORE_SETTINGS`, `forwarded()`).
+- **Worker sessions.** `worker_session(name)` returns a worker's session id, so a test can find which worker holds a task.
+- **Settings record.** Every test directory records the scheduler's effective settings (`scheduler-health.json`).
+
+**Extra runner settings.** `--env NAME=VALUE` adds environment to the runner. For a benchmark pilot use `--env MS5_P99_JOBS=20 --env MS5_P99_TRIALS=1`.
+
+**Images.** Images must be public: the runner has no registry credentials. Pass them by digest (`name@sha256:...`); a tag is refused unless `--allow-preloaded-tags` is given. Our MS5 images and the exact commands are listed in `results/ms5/README.md`.
+
+## MS3 and MS2 record
+
 **MS3 status (October 30, 2026):** the smoke test, the functional workload, the crash oracle and the bounded re-run test from the MS2 feedback all pass on the course cluster (`team-06`). Evidence: `results/ms3-logs/hokea-cluster/`. Commands: "Running on the course cluster" in the top-level README.
 
 The MS2 attempt failed at setup with `Hokea source mismatch at check.py`. That was our bug, not the runner's: the adapter required the installed Hokea to equal public commit `427b946` byte for byte, and the course runner image `hokea-runner:2026.08.29.3` ships a build that differs from that commit in 7 of its 14 files (`check.py`, `cluster.py`, `kube.py`, `net.py`, `runner.py`, `runs.py`, `workload.py`). The adapter now records the installed files' hashes in each test's `hokea/metadata.json`, and fails before creating any resource only if Hokea lacks a class, method or constructor option the adapter calls (`REQUIRED_API` in `tests/harness/hokea_adapter.py`; `python3 deploy/hokea/verify_api.py` checks a local install). The runner package also ships the bounded re-run test, and no test is expected to fail.

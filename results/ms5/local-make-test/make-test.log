@@ -1,0 +1,30 @@
+{"event_type":"server_error","message":"java.io.IOException: connection closed before all data received"}
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-8.3.4, pluggy-1.6.0
+rootdir: /tmp/src
+configfile: pytest.ini
+testpaths: tests/unit, tests/integration, tests/faults
+collected 144 items
+
+tests/unit/test_fault_oracle.py .............                            [  9%]
+tests/unit/test_history_checks.py ...............................        [ 30%]
+tests/unit/test_hokea_adapter.py ..............ss.....                   [ 45%]
+tests/unit/test_hokea_packaging.py ......                                [ 49%]
+tests/unit/test_ms5_p99_compact.py .                                     [ 50%]
+tests/integration/test_api.py ........                                   [ 55%]
+tests/integration/test_functional_workload.py .                          [ 56%]
+tests/integration/test_hokea_smoke.py .                                  [ 56%]
+tests/integration/test_ms5_protocol.py ....                              [ 59%]
+tests/integration/test_ms5_runtime.py ......                             [ 63%]
+tests/integration/test_ms5_team1.py .........                            [ 70%]
+tests/integration/test_system.py .....................                   [ 84%]
+tests/integration/test_worker_client.py .......                          [ 89%]
+tests/faults/test_crash_rerun_bounded.py .                               [ 90%]
+tests/faults/test_lease_faults.py ......                                 [ 94%]
+tests/faults/test_network_faults.py .......                              [ 99%]
+tests/faults/test_worker_crash.py .                                      [100%]
+
+=========================== short test summary info ============================
+SKIPPED [2] tests/unit/test_hokea_adapter.py:261: could not import 'hokea.kube': No module named 'hokea'
+================== 142 passed, 2 skipped in 581.95s (0:09:41) ==================
+exit 0

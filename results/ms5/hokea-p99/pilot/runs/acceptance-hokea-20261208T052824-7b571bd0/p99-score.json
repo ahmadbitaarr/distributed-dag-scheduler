@@ -1,0 +1,38 @@
+{
+  "target_ratio": 1.25,
+  "rule": "nearest rank ceil(0.99 n); ratio = slow p99 / healthy p99, unrounded",
+  "pairs": [
+    {
+      "trial": 1,
+      "order": [
+        0,
+        1
+      ],
+      "healthy": {
+        "count": 20,
+        "p99_ns": 3538135742,
+        "p50_ns": 2505810909
+      },
+      "slow": {
+        "count": 20,
+        "p99_ns": 3604176808,
+        "p50_ns": 2745278028
+      },
+      "ratio": 1.0186654981085235
+    }
+  ],
+  "pooled": {
+    "healthy": {
+      "count": 20,
+      "p99_ns": 3538135742
+    },
+    "slow": {
+      "count": 20,
+      "p99_ns": 3604176808
+    },
+    "ratio": 1.0186654981085235
+  },
+  "problems": [],
+  "valid": true,
+  "passed": true
+}

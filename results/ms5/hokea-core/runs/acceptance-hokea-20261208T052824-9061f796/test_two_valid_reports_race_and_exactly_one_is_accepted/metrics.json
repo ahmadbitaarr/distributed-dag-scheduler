@@ -1,0 +1,88 @@
+{
+  "scheduler_run_id": "a05541d7-eea4-40a5-bf39-9157dceb0169",
+  "scheduler_event_seq": 19,
+  "lease_ns": 5000000000,
+  "settings": {
+    "speculation_enabled": true,
+    "speculation_multiplier": 1.5,
+    "speculation_min_threshold_ns": 200000000,
+    "speculation_fallback_ns": 300000000,
+    "speculation_min_samples": 3,
+    "speculation_max_live_backups": 2,
+    "max_task_failures": 0,
+    "slow_worker_grace_ns": 300000000,
+    "slow_worker_min_samples": 2,
+    "reclaim_objects": false
+  },
+  "counters": {
+    "accepted_jobs": 1,
+    "accepted_logical_successes": 2,
+    "attempts_cancelled": 1,
+    "backup_wins": 0,
+    "backups_assigned": 1,
+    "cancelled_tasks": 0,
+    "duplicate_reports": 0,
+    "empty_claims": 8,
+    "expired_attempts": 0,
+    "explicit_failed_attempts": 0,
+    "failed_jobs": 0,
+    "failed_tasks": 0,
+    "garbage_absent": 0,
+    "garbage_delete_failures": 0,
+    "garbage_deleted": 0,
+    "garbage_keys_enqueued": 0,
+    "lease_renewals": 0,
+    "original_wins": 1,
+    "permanent_failures": 0,
+    "rejected_reports": 1,
+    "retries_assigned": 0,
+    "slow_worker_deferrals": 0,
+    "speculations_triggered": 1,
+    "stop_confirmations": 0,
+    "stop_deliveries": 0
+  },
+  "tasks_by_state": {
+    "ASSIGNED": 0,
+    "BLOCKED": 0,
+    "CANCELLED": 0,
+    "FAILED": 0,
+    "READY": 0,
+    "RUNNING": 0,
+    "SUCCEEDED": 2
+  },
+  "ready_queue_length": 0,
+  "active_attempts": 0,
+  "live_backups": 0,
+  "job_duration_ns": {
+    "count": 1,
+    "p50": 1011492842,
+    "p95": 1011492842,
+    "p99": 1011492842
+  },
+  "scheduling_latency_ns": {
+    "count": 3,
+    "p50": 79878066,
+    "p95": 81242844,
+    "p99": 81242844
+  },
+  "lease_recovery_ns": {
+    "count": 0,
+    "p50": null,
+    "p95": null,
+    "p99": null
+  },
+  "metric_window": 10000,
+  "polling": {
+    "2f4ae7ad-17a9-4841-aba2-62983da14e8a": {
+      "empty_claims": 8,
+      "last_empty_claim_elapsed_ns": 2178783623
+    }
+  },
+  "worker_speed": {
+    "2f4ae7ad-17a9-4841-aba2-62983da14e8a": {
+      "run_time_ratio": 0.5123031368946726,
+      "samples": 1,
+      "suspected_slow": false
+    }
+  }
+}

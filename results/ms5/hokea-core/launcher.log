@@ -1,0 +1,216 @@
+hokea: shipping 4 file(s) and starting the runner Job hokea-test-20261208-002820-a021 in team-06-clients (servers will run in team-06)
+hokea: runner pod is being created...
+hokea: streaming pytest output from pod hokea-test-20261208-002820-a021-t2qj9 (Ctrl-C detaches; the Job keeps running)
+hokea runner: running: pytest -v -rA
+============================= test session starts ==============================
+platform linux -- Python 3.12.13, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python
+cachedir: .pytest_cache
+rootdir: /project
+configfile: pytest.ini
+testpaths: test_entry.py
+plugins: hokea-0.1.0
+collecting ... collected 87 items
+
+test_entry.py::test_service_exchange PASSED                              [  1%]
+hokea: still waiting for pytest to finish (pod phase Running)
+test_entry.py::test_committed_functional_workload PASSED                 [  2%]
+test_entry.py::test_worker_crash_reassignment PASSED                     [  3%]
+hokea: still waiting for pytest to finish (pod phase Running)
+test_entry.py::test_dead_worker_task_rerun_within_budget PASSED          [  4%]
+hokea: still waiting for pytest to finish (pod phase Running)
+test_entry.py::test_crash_at_each_attempt_stage_is_recovered[before_start] PASSED [  5%]
+test_entry.py::test_crash_at_each_attempt_stage_is_recovered[operation] PASSED [  6%]
+test_entry.py::test_crash_at_each_attempt_stage_is_recovered[before_report] PASSED [  8%]
+hokea: still waiting for pytest to finish (pod phase Running)
+test_entry.py::test_restarted_worker_is_a_new_session_and_the_old_identity_stays_dead PASSED [  9%]
+test_entry.py::test_slow_worker_with_heartbeats_keeps_its_task PASSED    [ 10%]
+hokea: still waiting for pytest to finish (pod phase Running)
+test_entry.py::test_health_and_run_header PASSED                         [ 11%]
+test_entry.py::test_endpoint_errors_are_structured PASSED                [ 12%]
+test_entry.py::test_request_body_limit_is_413 PASSED                     [ 13%]
+test_entry.py::test_stale_run_is_rejected_everywhere PASSED              [ 14%]
+test_entry.py::test_source_descriptors_are_verified_before_acceptance PASSED [ 16%]
+hokea: still waiting for pytest to finish (pod phase Running)
+test_entry.py::test_storage_unavailable_is_transient_and_accepts_nothing PASSED [ 17%]
+test_entry.py::test_counters_gauges_and_snapshot_sequence_are_consistent PASSED [ 18%]
+test_entry.py::test_rejected_commands_do_not_change_snapshots PASSED     [ 19%]
+hokea: still waiting for pytest to finish (pod phase Running)
+test_entry.py::test_functional_multiple_jobs_workers PASSED              [ 20%]
+test_entry.py::test_join_and_independent_branch_concurrency PASSED       [ 21%]
+test_entry.py::test_multiple_roots_sinks_and_all_tasks_required PASSED   [ 22%]
+hokea: still waiting for pytest to finish (pod phase Running)
+test_entry.py::test_simultaneous_claims_and_session_single_slot PASSED   [ 24%]
+test_entry.py::test_submission_and_claim_receipts PASSED                 [ 25%]
+test_entry.py::test_cached_empty_claim_stays_empty PASSED                [ 26%]
+test_entry.py::test_real_worker_failure_attempt_two PASSED               [ 27%]
+test_entry.py::test_duplicate_conflicting_stale_reports_and_retry PASSED [ 28%]
+hokea: still waiting for pytest to finish (pod phase Running)
+test_entry.py::test_success_requires_published_correct_outputs PASSED    [ 29%]
+test_entry.py::test_artifact_staging_atomic_publication_and_conflicts PASSED [ 31%]
+test_entry.py::test_invalid_dags_never_accepted[cycle] PASSED            [ 32%]
+test_entry.py::test_invalid_dags_never_accepted[duplicate] PASSED        [ 33%]
+test_entry.py::test_invalid_dags_never_accepted[unknown_parent] PASSED   [ 34%]
+hokea: still waiting for pytest to finish (pod phase Running)
+test_entry.py::test_invalid_dags_never_accepted[self] PASSED             [ 35%]
+test_entry.py::test_invalid_dags_never_accepted[duplicate_parent] PASSED [ 36%]
+test_entry.py::test_invalid_dags_never_accepted[bad_binding] PASSED      [ 37%]
+test_entry.py::test_invalid_dags_never_accepted[operation] PASSED        [ 39%]
+test_entry.py::test_invalid_dags_never_accepted[empty] PASSED            [ 40%]
+hokea: still waiting for pytest to finish (pod phase Running)
+test_entry.py::test_invalid_dags_never_accepted[too_many] PASSED         [ 41%]
+test_entry.py::test_strict_json_types_and_unknown_fields PASSED          [ 42%]
+test_entry.py::test_a_backup_beats_a_slowed_worker_and_the_loser_is_stopped PASSED [ 43%]
+hokea: still waiting for pytest to finish (pod phase Running)
+test_entry.py::test_the_original_wins_when_its_backup_is_slower_and_the_backup_is_stopped PASSED [ 44%]
+test_entry.py::test_a_backup_that_loses_its_lease_leaves_the_original_running_without_requeue PASSED [ 45%]
+hokea: still waiting for pytest to finish (pod phase Running)
+test_entry.py::test_a_permanent_failure_fails_the_job_and_cancels_blocked_descendants PASSED [ 47%]
+test_entry.py::test_a_retryable_failure_is_retried_and_counted PASSED    [ 48%]
+test_entry.py::test_crash_recovery_without_a_backup_still_requeues_after_the_lease PASSED [ 49%]
+hokea: still waiting for pytest to finish (pod phase Running)
+test_entry.py::test_either_copy_wins_and_the_child_reads_its_bytes[original] PASSED [ 50%]
+test_entry.py::test_either_copy_wins_and_the_child_reads_its_bytes[backup] PASSED [ 51%]
+test_entry.py::test_two_valid_reports_race_and_exactly_one_is_accepted PASSED [ 52%]
+test_entry.py::test_a_delayed_backup_start_after_the_original_won_is_rejected PASSED [ 54%]
+hokea: still waiting for pytest to finish (pod phase Running)
+test_entry.py::test_the_same_task_always_gets_a_higher_attempt_number[failure-before-start] PASSED [ 55%]
+test_entry.py::test_the_same_task_always_gets_a_higher_attempt_number[failure-after-start] PASSED [ 56%]
+test_entry.py::test_the_same_task_always_gets_a_higher_attempt_number[expiry-before-start] PASSED [ 57%]
+test_entry.py::test_the_same_task_always_gets_a_higher_attempt_number[expiry-after-start] PASSED [ 58%]
+hokea: still waiting for pytest to finish (pod phase Running)
+test_entry.py::test_a_repeated_start_returns_the_same_receipt_and_the_attempt_can_still_succeed PASSED [ 59%]
+test_entry.py::test_a_child_is_claimable_as_soon_as_its_parent_success_is_accepted PASSED [ 60%]
+test_entry.py::test_replays_return_saved_receipts_and_expired_reports_are_rejected_symmetrically PASSED [ 62%]
+test_entry.py::test_children_released_together_are_queued_in_task_id_order PASSED [ 63%]
+hokea: still waiting for pytest to finish (pod phase Running)
+test_entry.py::test_a_worker_operation_timeout_is_a_reported_failure_not_a_lease_expiry PASSED [ 64%]
+test_entry.py::test_sample_history_is_valid PASSED                       [ 65%]
+test_entry.py::test_missing_start_event_is_detected PASSED               [ 66%]
+test_entry.py::test_sequence_gap_is_detected PASSED                      [ 67%]
+test_entry.py::test_duplicate_logical_completion_is_detected PASSED      [ 68%]
+test_entry.py::test_child_assigned_before_parent_success_is_detected PASSED [ 70%]
+test_entry.py::test_success_from_non_owner_is_detected PASSED            [ 71%]
+test_entry.py::test_success_from_expired_attempt_is_detected PASSED      [ 72%]
+test_entry.py::test_expiry_of_a_non_owner_is_detected PASSED             [ 73%]
+test_entry.py::test_success_without_success_report_is_detected PASSED    [ 74%]
+test_entry.py::test_early_job_completion_is_detected PASSED              [ 75%]
+test_entry.py::test_two_active_owners_are_detected PASSED                [ 77%]
+test_entry.py::test_worker_operation_without_matching_ack_is_detected PASSED [ 78%]
+test_entry.py::test_snapshot_disagreeing_with_history_is_detected PASSED [ 79%]
+test_entry.py::test_offline_checker_detects_truncated_export PASSED      [ 80%]
+test_entry.py::test_snapshot_older_than_history_is_consistent PASSED     [ 81%]
+test_entry.py::test_older_snapshot_still_detects_a_missing_covered_success PASSED [ 82%]
+test_entry.py::test_ms5_histories_are_valid[backup_wins] PASSED          [ 83%]
+test_entry.py::test_ms5_histories_are_valid[original_wins] PASSED        [ 85%]
+test_entry.py::test_ms5_histories_are_valid[permanent_failure] PASSED    [ 86%]
+test_entry.py::test_ms5_samples_show_one_winner_and_a_stopped_loser PASSED [ 87%]
+test_entry.py::test_third_owner_is_detected PASSED                       [ 88%]
+test_entry.py::test_unmarked_second_owner_is_detected PASSED             [ 89%]
+test_entry.py::test_backup_on_the_same_worker_is_detected PASSED         [ 90%]
+test_entry.py::test_backup_naming_a_dead_original_is_detected PASSED     [ 91%]
+test_entry.py::test_two_winners_are_detected PASSED                      [ 93%]
+test_entry.py::test_child_reading_the_losers_bytes_is_detected PASSED    [ 94%]
+test_entry.py::test_child_bytes_are_also_checked_in_the_snapshot PASSED  [ 95%]
+test_entry.py::test_cancellation_before_any_success_is_detected PASSED   [ 96%]
+test_entry.py::test_winner_leaving_a_copy_live_is_detected PASSED        [ 97%]
+test_entry.py::test_late_success_from_the_cancelled_loser_is_detected PASSED [ 98%]
+test_entry.py::test_completion_after_a_job_failure_is_detected PASSED    [100%]
+
+==================================== PASSES ====================================
+________________ test_offline_checker_detects_truncated_export _________________
+----------------------------- Captured stdout call -----------------------------
+OK    /project/_project/results/handoffs/step-08/sample-history: 3 job histories satisfy the safety invariants
+FAIL  /tmp/pytest-of-root/pytest-0/test_offline_checker_detects_t0/evidence: HistoryViolation: events.jsonl is truncated relative to evidence-boundary.json
+=========================== short test summary info ============================
+PASSED test_entry.py::test_service_exchange
+PASSED test_entry.py::test_committed_functional_workload
+PASSED test_entry.py::test_worker_crash_reassignment
+PASSED test_entry.py::test_dead_worker_task_rerun_within_budget
+PASSED test_entry.py::test_crash_at_each_attempt_stage_is_recovered[before_start]
+PASSED test_entry.py::test_crash_at_each_attempt_stage_is_recovered[operation]
+PASSED test_entry.py::test_crash_at_each_attempt_stage_is_recovered[before_report]
+PASSED test_entry.py::test_restarted_worker_is_a_new_session_and_the_old_identity_stays_dead
+PASSED test_entry.py::test_slow_worker_with_heartbeats_keeps_its_task
+PASSED test_entry.py::test_health_and_run_header
+PASSED test_entry.py::test_endpoint_errors_are_structured
+PASSED test_entry.py::test_request_body_limit_is_413
+PASSED test_entry.py::test_stale_run_is_rejected_everywhere
+PASSED test_entry.py::test_source_descriptors_are_verified_before_acceptance
+PASSED test_entry.py::test_storage_unavailable_is_transient_and_accepts_nothing
+PASSED test_entry.py::test_counters_gauges_and_snapshot_sequence_are_consistent
+PASSED test_entry.py::test_rejected_commands_do_not_change_snapshots
+PASSED test_entry.py::test_functional_multiple_jobs_workers
+PASSED test_entry.py::test_join_and_independent_branch_concurrency
+PASSED test_entry.py::test_multiple_roots_sinks_and_all_tasks_required
+PASSED test_entry.py::test_simultaneous_claims_and_session_single_slot
+PASSED test_entry.py::test_submission_and_claim_receipts
+PASSED test_entry.py::test_cached_empty_claim_stays_empty
+PASSED test_entry.py::test_real_worker_failure_attempt_two
+PASSED test_entry.py::test_duplicate_conflicting_stale_reports_and_retry
+PASSED test_entry.py::test_success_requires_published_correct_outputs
+PASSED test_entry.py::test_artifact_staging_atomic_publication_and_conflicts
+PASSED test_entry.py::test_invalid_dags_never_accepted[cycle]
+PASSED test_entry.py::test_invalid_dags_never_accepted[duplicate]
+PASSED test_entry.py::test_invalid_dags_never_accepted[unknown_parent]
+PASSED test_entry.py::test_invalid_dags_never_accepted[self]
+PASSED test_entry.py::test_invalid_dags_never_accepted[duplicate_parent]
+PASSED test_entry.py::test_invalid_dags_never_accepted[bad_binding]
+PASSED test_entry.py::test_invalid_dags_never_accepted[operation]
+PASSED test_entry.py::test_invalid_dags_never_accepted[empty]
+PASSED test_entry.py::test_invalid_dags_never_accepted[too_many]
+PASSED test_entry.py::test_strict_json_types_and_unknown_fields
+PASSED test_entry.py::test_a_backup_beats_a_slowed_worker_and_the_loser_is_stopped
+PASSED test_entry.py::test_the_original_wins_when_its_backup_is_slower_and_the_backup_is_stopped
+PASSED test_entry.py::test_a_backup_that_loses_its_lease_leaves_the_original_running_without_requeue
+PASSED test_entry.py::test_a_permanent_failure_fails_the_job_and_cancels_blocked_descendants
+PASSED test_entry.py::test_a_retryable_failure_is_retried_and_counted
+PASSED test_entry.py::test_crash_recovery_without_a_backup_still_requeues_after_the_lease
+PASSED test_entry.py::test_either_copy_wins_and_the_child_reads_its_bytes[original]
+PASSED test_entry.py::test_either_copy_wins_and_the_child_reads_its_bytes[backup]
+PASSED test_entry.py::test_two_valid_reports_race_and_exactly_one_is_accepted
+PASSED test_entry.py::test_a_delayed_backup_start_after_the_original_won_is_rejected
+PASSED test_entry.py::test_the_same_task_always_gets_a_higher_attempt_number[failure-before-start]
+PASSED test_entry.py::test_the_same_task_always_gets_a_higher_attempt_number[failure-after-start]
+PASSED test_entry.py::test_the_same_task_always_gets_a_higher_attempt_number[expiry-before-start]
+PASSED test_entry.py::test_the_same_task_always_gets_a_higher_attempt_number[expiry-after-start]
+PASSED test_entry.py::test_a_repeated_start_returns_the_same_receipt_and_the_attempt_can_still_succeed
+PASSED test_entry.py::test_a_child_is_claimable_as_soon_as_its_parent_success_is_accepted
+PASSED test_entry.py::test_replays_return_saved_receipts_and_expired_reports_are_rejected_symmetrically
+PASSED test_entry.py::test_children_released_together_are_queued_in_task_id_order
+PASSED test_entry.py::test_a_worker_operation_timeout_is_a_reported_failure_not_a_lease_expiry
+PASSED test_entry.py::test_sample_history_is_valid
+PASSED test_entry.py::test_missing_start_event_is_detected
+PASSED test_entry.py::test_sequence_gap_is_detected
+PASSED test_entry.py::test_duplicate_logical_completion_is_detected
+PASSED test_entry.py::test_child_assigned_before_parent_success_is_detected
+PASSED test_entry.py::test_success_from_non_owner_is_detected
+PASSED test_entry.py::test_success_from_expired_attempt_is_detected
+PASSED test_entry.py::test_expiry_of_a_non_owner_is_detected
+PASSED test_entry.py::test_success_without_success_report_is_detected
+PASSED test_entry.py::test_early_job_completion_is_detected
+PASSED test_entry.py::test_two_active_owners_are_detected
+PASSED test_entry.py::test_worker_operation_without_matching_ack_is_detected
+PASSED test_entry.py::test_snapshot_disagreeing_with_history_is_detected
+PASSED test_entry.py::test_offline_checker_detects_truncated_export
+PASSED test_entry.py::test_snapshot_older_than_history_is_consistent
+PASSED test_entry.py::test_older_snapshot_still_detects_a_missing_covered_success
+PASSED test_entry.py::test_ms5_histories_are_valid[backup_wins]
+PASSED test_entry.py::test_ms5_histories_are_valid[original_wins]
+PASSED test_entry.py::test_ms5_histories_are_valid[permanent_failure]
+PASSED test_entry.py::test_ms5_samples_show_one_winner_and_a_stopped_loser
+PASSED test_entry.py::test_third_owner_is_detected
+PASSED test_entry.py::test_unmarked_second_owner_is_detected
+PASSED test_entry.py::test_backup_on_the_same_worker_is_detected
+PASSED test_entry.py::test_backup_naming_a_dead_original_is_detected
+PASSED test_entry.py::test_two_winners_are_detected
+PASSED test_entry.py::test_child_reading_the_losers_bytes_is_detected
+PASSED test_entry.py::test_child_bytes_are_also_checked_in_the_snapshot
+PASSED test_entry.py::test_cancellation_before_any_success_is_detected
+PASSED test_entry.py::test_winner_leaving_a_copy_live_is_detected
+PASSED test_entry.py::test_late_success_from_the_cancelled_loser_is_detected
+PASSED test_entry.py::test_completion_after_a_job_failure_is_detected
+======================= 87 passed in 1050.09s (0:17:30) ========================
+hokea runner: pytest exited 0; artifacts ready — holding up to 600s for the launcher to copy runs/ out
+hokea: copied 1 run(s) into ./runs/: acceptance-hokea-20261208T052824-9061f796
+hokea runner: copy-out confirmed; exiting
+hokea: tests passed

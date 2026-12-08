@@ -1,0 +1,21 @@
+{
+  "status": 200,
+  "body": {
+    "ready": true,
+    "scheduler_run_id": "dcdf2f75-ea4f-4f77-b645-901cb0016cb6",
+    "lease_timeout_ms": 5000,
+    "scan_interval_ms": 100,
+    "settings": {
+      "speculation_enabled": false,
+      "speculation_multiplier": 1.5,
+      "speculation_min_threshold_ns": 200000000,
+      "speculation_fallback_ns": 2000000000,
+      "speculation_min_samples": 3,
+      "speculation_max_live_backups": 2,
+      "max_task_failures": 0,
+      "slow_worker_grace_ns": 300000000,
+      "slow_worker_min_samples": 2,
+      "reclaim_objects": false
+    }
+  }
+}

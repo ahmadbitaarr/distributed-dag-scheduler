@@ -1,0 +1,20 @@
+# The three MS5 images as pushed to ghcr.io (docker image inspect, 2026-12-08T05:49:44Z).
+# The Hokea adapter does not set JAVA_OPTS, so these heap settings are the ones in effect on the cluster.
+
+ghcr.io/hasanlm23123/dag-scheduler@sha256:9e7e5e8001497ecf8da89cf75f2f39bc02a7940af67b2ab8e1c95bf3445671b3
+  revision label: 10e0d0e27a3e9fc0dba6b2ffd509b218b991c180
+  entrypoint: ["sh","-c","exec java $JAVA_OPTS -jar /app/app.jar"]
+  environment: ["PATH=/opt/java/openjdk/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin","JAVA_HOME=/opt/java/openjdk","LANG=en_US.UTF-8","LANGUAGE=en_US:en","LC_ALL=en_US.UTF-8","JAVA_VERSION=jdk-21.0.5+11","PORT=8080","ARTIFACT_BASE_URL=http://artifact-store:8081","JAVA_OPTS=-Xms32m -Xmx256m -XX:ActiveProcessorCount=1"]
+  image id: sha256:c727ec765fbc18383d7bc0d88f10373bd8067dbcea508921fbaa63ec89f8556a
+
+ghcr.io/hasanlm23123/dag-artifact-store@sha256:d5e7071328046dbb80cef2d23c79fefb0048b6cae3a34f4cb2b31f3e7e04d53c
+  revision label: 10e0d0e27a3e9fc0dba6b2ffd509b218b991c180
+  entrypoint: ["sh","-c","exec java $JAVA_OPTS -jar /app/app.jar"]
+  environment: ["PATH=/opt/java/openjdk/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin","JAVA_HOME=/opt/java/openjdk","LANG=en_US.UTF-8","LANGUAGE=en_US:en","LC_ALL=en_US.UTF-8","JAVA_VERSION=jdk-21.0.5+11","PORT=8081","DATA_DIR=/data","JAVA_OPTS=-Xms32m -Xmx128m -XX:ActiveProcessorCount=1"]
+  image id: sha256:8ef529dec170a72f25579192d1d217e1d7c716bd95e4f0dd816dc7e335a41fbc
+
+ghcr.io/hasanlm23123/dag-worker@sha256:9d6fdf8737f8e966abef7552ecef046766de45f1b1f7ae5f3fa40451361aded9
+  revision label: 10e0d0e27a3e9fc0dba6b2ffd509b218b991c180
+  entrypoint: ["sh","-c","exec java $JAVA_OPTS -jar /app/app.jar"]
+  environment: ["PATH=/opt/java/openjdk/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin","JAVA_HOME=/opt/java/openjdk","LANG=en_US.UTF-8","LANGUAGE=en_US:en","LC_ALL=en_US.UTF-8","JAVA_VERSION=jdk-21.0.5+11","SCHEDULER_URL=http://scheduler:8080","ARTIFACT_BASE_URL=http://artifact-store:8081","POLL_INTERVAL_MS=100","OPERATION_TIMEOUT_MS=30000","JAVA_OPTS=-Xms32m -Xmx128m -XX:ActiveProcessorCount=1"]
+  image id: sha256:78c1d283eb912ce40bd91f6f5c67dda63342ed833fd3ae42972628890d202302

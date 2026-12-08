@@ -1,0 +1,241 @@
+{
+  "1c4ea776-fd71-433b-a8b1-8e5ae3582a33": {
+    "scheduler_run_id": "8f68e94c-be03-4cdc-a10e-219cd3101c09",
+    "job_id": "1c4ea776-fd71-433b-a8b1-8e5ae3582a33",
+    "state": "SUCCEEDED",
+    "accepted_elapsed_ns": 1838284277,
+    "completed_elapsed_ns": 2948807429,
+    "duration_ns": 1110523152,
+    "tasks": {
+      "X": {
+        "state": "SUCCEEDED",
+        "parents": [],
+        "satisfied_parents": [],
+        "ready_seq": 1,
+        "owner": null,
+        "owners": [],
+        "attempt_no": 2,
+        "attempts": [
+          {
+            "identity": {
+              "scheduler_run_id": "8f68e94c-be03-4cdc-a10e-219cd3101c09",
+              "job_id": "1c4ea776-fd71-433b-a8b1-8e5ae3582a33",
+              "task_id": "X",
+              "attempt_no": 1,
+              "worker_session_id": "798b09a0-743d-43e3-9dec-3144be65dd07"
+            },
+            "state": "CANCELLED",
+            "role": "ORIGINAL",
+            "backup_of_attempt_no": null,
+            "ready_elapsed_ns": 1843587076,
+            "assigned_elapsed_ns": 1871957745,
+            "started_elapsed_ns": 2084259567,
+            "finished_elapsed_ns": 2672247793,
+            "start_receipt": {
+              "scheduler_run_id": "8f68e94c-be03-4cdc-a10e-219cd3101c09",
+              "scheduler_event_seq": 5,
+              "disposition": "ACCEPTED"
+            },
+            "report_receipt": null,
+            "report_ack": null,
+            "last_alive_elapsed_ns": 2084265346,
+            "lease_deadline_elapsed_ns": 7084265346,
+            "lease_renewals": 0,
+            "output_prefix": "runs/8f68e94c-be03-4cdc-a10e-219cd3101c09/jobs/1c4ea776-fd71-433b-a8b1-8e5ae3582a33/tasks/X/attempts/1/",
+            "inputs": {},
+            "cancelled_by_attempt_no": 2,
+            "stop_first_sent_elapsed_ns": 2744889060,
+            "stop_deliveries": 2,
+            "stop_confirmation": {
+              "identity": {
+                "scheduler_run_id": "8f68e94c-be03-4cdc-a10e-219cd3101c09",
+                "job_id": "1c4ea776-fd71-433b-a8b1-8e5ae3582a33",
+                "task_id": "X",
+                "attempt_no": 1,
+                "worker_session_id": "798b09a0-743d-43e3-9dec-3144be65dd07"
+              },
+              "interrupted": true,
+              "child_processes_alive": 0,
+              "stop_latency_ns": 0
+            }
+          },
+          {
+            "identity": {
+              "scheduler_run_id": "8f68e94c-be03-4cdc-a10e-219cd3101c09",
+              "job_id": "1c4ea776-fd71-433b-a8b1-8e5ae3582a33",
+              "task_id": "X",
+              "attempt_no": 2,
+              "worker_session_id": "cb38ddb1-dd14-480e-b9a2-8f5bc2495362"
+            },
+            "state": "SUCCEEDED",
+            "role": "BACKUP",
+            "backup_of_attempt_no": 1,
+            "ready_elapsed_ns": 2387808871,
+            "assigned_elapsed_ns": 2395873429,
+            "started_elapsed_ns": 2403516752,
+            "finished_elapsed_ns": 2668108197,
+            "start_receipt": {
+              "scheduler_run_id": "8f68e94c-be03-4cdc-a10e-219cd3101c09",
+              "scheduler_event_seq": 9,
+              "disposition": "ACCEPTED"
+            },
+            "report_receipt": {
+              "identity": {
+                "scheduler_run_id": "8f68e94c-be03-4cdc-a10e-219cd3101c09",
+                "job_id": "1c4ea776-fd71-433b-a8b1-8e5ae3582a33",
+                "task_id": "X",
+                "attempt_no": 2,
+                "worker_session_id": "cb38ddb1-dd14-480e-b9a2-8f5bc2495362"
+              },
+              "outcome": "SUCCESS",
+              "outputs": {
+                "value": {
+                  "key": "runs/8f68e94c-be03-4cdc-a10e-219cd3101c09/jobs/1c4ea776-fd71-433b-a8b1-8e5ae3582a33/tasks/X/attempts/2/value",
+                  "length": 2,
+                  "sha256": "624b60c58c9d8bfb6ff1886c2fd605d2adeb6ea4da576068201b6c6958ce93f4",
+                  "media_type": "application/json"
+                }
+              },
+              "error": null
+            },
+            "report_ack": {
+              "scheduler_run_id": "8f68e94c-be03-4cdc-a10e-219cd3101c09",
+              "scheduler_event_seq": 10,
+              "disposition": "ACCEPTED"
+            },
+            "last_alive_elapsed_ns": 2403523478,
+            "lease_deadline_elapsed_ns": 7403523478,
+            "lease_renewals": 0,
+            "output_prefix": "runs/8f68e94c-be03-4cdc-a10e-219cd3101c09/jobs/1c4ea776-fd71-433b-a8b1-8e5ae3582a33/tasks/X/attempts/2/",
+            "inputs": {},
+            "cancelled_by_attempt_no": null,
+            "stop_first_sent_elapsed_ns": null,
+            "stop_deliveries": 0,
+            "stop_confirmation": null
+          }
+        ],
+        "outputs": {
+          "value": {
+            "key": "runs/8f68e94c-be03-4cdc-a10e-219cd3101c09/jobs/1c4ea776-fd71-433b-a8b1-8e5ae3582a33/tasks/X/attempts/2/value",
+            "length": 2,
+            "sha256": "624b60c58c9d8bfb6ff1886c2fd605d2adeb6ea4da576068201b6c6958ce93f4",
+            "media_type": "application/json"
+          }
+        },
+        "winner_attempt_no": 2,
+        "failure_count": 0,
+        "permanent_failure": false,
+        "speculation": {
+          "attempt_no": 1,
+          "threshold_ns": 300000000,
+          "basis": "FALLBACK",
+          "samples": 0,
+          "running_ns": 303449413,
+          "triggered_elapsed_ns": 2387808871
+        }
+      },
+      "Y": {
+        "state": "SUCCEEDED",
+        "parents": [
+          "X"
+        ],
+        "satisfied_parents": [
+          "X"
+        ],
+        "ready_seq": 2,
+        "owner": null,
+        "owners": [],
+        "attempt_no": 1,
+        "attempts": [
+          {
+            "identity": {
+              "scheduler_run_id": "8f68e94c-be03-4cdc-a10e-219cd3101c09",
+              "job_id": "1c4ea776-fd71-433b-a8b1-8e5ae3582a33",
+              "task_id": "Y",
+              "attempt_no": 1,
+              "worker_session_id": "58ec9560-e4e1-428e-9305-bbb578899a89"
+            },
+            "state": "SUCCEEDED",
+            "role": "ORIGINAL",
+            "backup_of_attempt_no": null,
+            "ready_elapsed_ns": 2673788263,
+            "assigned_elapsed_ns": 2861207169,
+            "started_elapsed_ns": 2879295128,
+            "finished_elapsed_ns": 2948360863,
+            "start_receipt": {
+              "scheduler_run_id": "8f68e94c-be03-4cdc-a10e-219cd3101c09",
+              "scheduler_event_seq": 21,
+              "disposition": "ACCEPTED"
+            },
+            "report_receipt": {
+              "identity": {
+                "scheduler_run_id": "8f68e94c-be03-4cdc-a10e-219cd3101c09",
+                "job_id": "1c4ea776-fd71-433b-a8b1-8e5ae3582a33",
+                "task_id": "Y",
+                "attempt_no": 1,
+                "worker_session_id": "58ec9560-e4e1-428e-9305-bbb578899a89"
+              },
+              "outcome": "SUCCESS",
+              "outputs": {
+                "value": {
+                  "key": "runs/8f68e94c-be03-4cdc-a10e-219cd3101c09/jobs/1c4ea776-fd71-433b-a8b1-8e5ae3582a33/tasks/Y/attempts/1/value",
+                  "length": 2,
+                  "sha256": "86e50149658661312a9e0b35558d84f6c6d3da797f552a9657fe0558ca40cdef",
+                  "media_type": "application/json"
+                }
+              },
+              "error": null
+            },
+            "report_ack": {
+              "scheduler_run_id": "8f68e94c-be03-4cdc-a10e-219cd3101c09",
+              "scheduler_event_seq": 22,
+              "disposition": "ACCEPTED"
+            },
+            "last_alive_elapsed_ns": 2879296597,
+            "lease_deadline_elapsed_ns": 7879296597,
+            "lease_renewals": 0,
+            "output_prefix": "runs/8f68e94c-be03-4cdc-a10e-219cd3101c09/jobs/1c4ea776-fd71-433b-a8b1-8e5ae3582a33/tasks/Y/attempts/1/",
+            "inputs": {
+              "value": {
+                "key": "runs/8f68e94c-be03-4cdc-a10e-219cd3101c09/jobs/1c4ea776-fd71-433b-a8b1-8e5ae3582a33/tasks/X/attempts/2/value",
+                "length": 2,
+                "sha256": "624b60c58c9d8bfb6ff1886c2fd605d2adeb6ea4da576068201b6c6958ce93f4",
+                "media_type": "application/json"
+              }
+            },
+            "cancelled_by_attempt_no": null,
+            "stop_first_sent_elapsed_ns": null,
+            "stop_deliveries": 0,
+            "stop_confirmation": null
+          }
+        ],
+        "outputs": {
+          "value": {
+            "key": "runs/8f68e94c-be03-4cdc-a10e-219cd3101c09/jobs/1c4ea776-fd71-433b-a8b1-8e5ae3582a33/tasks/Y/attempts/1/value",
+            "length": 2,
+            "sha256": "86e50149658661312a9e0b35558d84f6c6d3da797f552a9657fe0558ca40cdef",
+            "media_type": "application/json"
+          }
+        },
+        "winner_attempt_no": 1,
+        "failure_count": 0,
+        "permanent_failure": false,
+        "speculation": null
+      }
+    },
+    "counts": {
+      "SUCCEEDED": 2
+    },
+    "outputs": {
+      "result": {
+        "key": "runs/8f68e94c-be03-4cdc-a10e-219cd3101c09/jobs/1c4ea776-fd71-433b-a8b1-8e5ae3582a33/tasks/Y/attempts/1/value",
+        "length": 2,
+        "sha256": "86e50149658661312a9e0b35558d84f6c6d3da797f552a9657fe0558ca40cdef",
+        "media_type": "application/json"
+      }
+    },
+    "snapshot_event_seq": 23,
+    "failed_elapsed_ns": null,
+    "failed_task_id": null
+  }
+}

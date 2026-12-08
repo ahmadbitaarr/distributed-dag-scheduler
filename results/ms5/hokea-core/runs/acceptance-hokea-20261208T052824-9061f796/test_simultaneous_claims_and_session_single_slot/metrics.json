@@ -1,0 +1,122 @@
+{
+  "scheduler_run_id": "ccd2eac9-6517-4ff7-bf85-4e43cdb473ed",
+  "scheduler_event_seq": 5,
+  "lease_ns": 5000000000,
+  "settings": {
+    "speculation_enabled": false,
+    "speculation_multiplier": 1.5,
+    "speculation_min_threshold_ns": 200000000,
+    "speculation_fallback_ns": 2000000000,
+    "speculation_min_samples": 3,
+    "speculation_max_live_backups": 2,
+    "max_task_failures": 0,
+    "slow_worker_grace_ns": 300000000,
+    "slow_worker_min_samples": 2,
+    "reclaim_objects": false
+  },
+  "counters": {
+    "accepted_jobs": 1,
+    "accepted_logical_successes": 0,
+    "attempts_cancelled": 0,
+    "backup_wins": 0,
+    "backups_assigned": 0,
+    "cancelled_tasks": 0,
+    "duplicate_reports": 0,
+    "empty_claims": 11,
+    "expired_attempts": 0,
+    "explicit_failed_attempts": 0,
+    "failed_jobs": 0,
+    "failed_tasks": 0,
+    "garbage_absent": 0,
+    "garbage_delete_failures": 0,
+    "garbage_deleted": 0,
+    "garbage_keys_enqueued": 0,
+    "lease_renewals": 0,
+    "original_wins": 0,
+    "permanent_failures": 0,
+    "rejected_reports": 0,
+    "retries_assigned": 0,
+    "slow_worker_deferrals": 0,
+    "speculations_triggered": 0,
+    "stop_confirmations": 0,
+    "stop_deliveries": 0
+  },
+  "tasks_by_state": {
+    "ASSIGNED": 1,
+    "BLOCKED": 0,
+    "CANCELLED": 0,
+    "FAILED": 0,
+    "READY": 0,
+    "RUNNING": 0,
+    "SUCCEEDED": 0
+  },
+  "ready_queue_length": 0,
+  "active_attempts": 1,
+  "live_backups": 0,
+  "job_duration_ns": {
+    "count": 0,
+    "p50": null,
+    "p95": null,
+    "p99": null
+  },
+  "scheduling_latency_ns": {
+    "count": 1,
+    "p50": 58501701,
+    "p95": 58501701,
+    "p99": 58501701
+  },
+  "lease_recovery_ns": {
+    "count": 0,
+    "p50": null,
+    "p95": null,
+    "p99": null
+  },
+  "metric_window": 10000,
+  "polling": {
+    "00f806fc-1703-4726-befc-ad5e2e0f75ff": {
+      "empty_claims": 1,
+      "last_empty_claim_elapsed_ns": 2100856884
+    },
+    "1fe0df23-cf7c-4582-837c-d81a29080457": {
+      "empty_claims": 1,
+      "last_empty_claim_elapsed_ns": 2101848617
+    },
+    "47e85d0b-e7ef-4042-b323-ba268125e599": {
+      "empty_claims": 1,
+      "last_empty_claim_elapsed_ns": 2101522724
+    },
+    "5afa7c06-0780-4dc2-bb9f-e68cb2e759ca": {
+      "empty_claims": 1,
+      "last_empty_claim_elapsed_ns": 2102032294
+    },
+    "8b4ca6ae-e698-4aba-97ff-0e64136b60fc": {
+      "empty_claims": 1,
+      "last_empty_claim_elapsed_ns": 2100640358
+    },
+    "affdba1a-5896-488a-8835-d4f7821ef304": {
+      "empty_claims": 1,
+      "last_empty_claim_elapsed_ns": 2101149542
+    },
+    "bc6c42f8-d19b-495e-8f77-fdb5459e58f4": {
+      "empty_claims": 1,
+      "last_empty_claim_elapsed_ns": 2100476257
+    },
+    "bf03f31a-ed9d-48a9-9949-09e3b4359e3a": {
+      "empty_claims": 1,
+      "last_empty_claim_elapsed_ns": 2102190097
+    },
+    "cabaf95d-9c00-41cf-bd7c-e1ea12e38a6a": {
+      "empty_claims": 1,
+      "last_empty_claim_elapsed_ns": 2101374464
+    },
+    "d1d2d785-89e5-42fd-b12d-8fa957127dcc": {
+      "empty_claims": 1,
+      "last_empty_claim_elapsed_ns": 2099810291
+    },
+    "d3db87c9-2cdc-423f-81fa-e64007aeed4e": {
+      "empty_claims": 1,
+      "last_empty_claim_elapsed_ns": 2101646669
+    }
+  },
+  "worker_speed": {}
+}

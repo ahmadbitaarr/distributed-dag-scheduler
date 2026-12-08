@@ -1,0 +1,45 @@
+{
+  "cebf108a-cf54-45d9-8bc7-beba22ff24aa": {
+    "schema_version": 1,
+    "job_id": "cebf108a-cf54-45d9-8bc7-beba22ff24aa",
+    "tasks": [
+      {
+        "task_id": "P",
+        "operation": "fixture_write",
+        "parameters": {
+          "value": 3
+        },
+        "parents": [],
+        "inputs": {},
+        "outputs": [
+          "value"
+        ]
+      },
+      {
+        "task_id": "C",
+        "operation": "fixture_add",
+        "parameters": {
+          "amount": 1
+        },
+        "parents": [
+          "P"
+        ],
+        "inputs": {
+          "value": {
+            "task_id": "P",
+            "output_name": "value"
+          }
+        },
+        "outputs": [
+          "value"
+        ]
+      }
+    ],
+    "final_outputs": {
+      "result": {
+        "task_id": "C",
+        "output_name": "value"
+      }
+    }
+  }
+}

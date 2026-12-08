@@ -1,0 +1,135 @@
+{
+  "proposed_bound_s": 60,
+  "task_runtime_ms": 20000,
+  "operation_timeout_ms": 30000,
+  "poll_interval_ms": 100,
+  "victim_session": "f7d6a175-bfbc-4386-be09-cf2db79f8c8a",
+  "survivor_session": "88407f80-f149-461b-a017-d47c7d78b91f",
+  "rerun": {
+    "since_kill_s": 5.08,
+    "attempt": {
+      "scheduler_run_id": "330ebce8-884c-494e-9efd-56026ce82e64",
+      "job_id": "2654d2c0-e0c3-4109-b683-cac02c6e6b5c",
+      "task_id": "X",
+      "attempt_no": 2,
+      "worker_session_id": "88407f80-f149-461b-a017-d47c7d78b91f"
+    }
+  },
+  "x_operation_starts": [
+    [
+      "88407f80-f149-461b-a017-d47c7d78b91f",
+      2
+    ],
+    [
+      "f7d6a175-bfbc-4386-be09-cf2db79f8c8a",
+      1
+    ]
+  ],
+  "x_successes": 1,
+  "job_completed_since_kill_s": 25.63,
+  "final_x_state": "SUCCEEDED",
+  "final_x_attempt_no": 2,
+  "final_y_state": "SUCCEEDED",
+  "final_job_state": "SUCCEEDED",
+  "samples": [
+    {
+      "since_kill_s": 0.04,
+      "x_state": "RUNNING",
+      "x_attempt_no": 1,
+      "x_owner": "f7d6a175-bfbc-4386-be09-cf2db79f8c8a",
+      "y_state": "BLOCKED",
+      "job_state": "RUNNING",
+      "survivor_alive": true
+    },
+    {
+      "since_kill_s": 0.54,
+      "x_state": "RUNNING",
+      "x_attempt_no": 1,
+      "x_owner": "f7d6a175-bfbc-4386-be09-cf2db79f8c8a",
+      "y_state": "BLOCKED",
+      "job_state": "RUNNING",
+      "survivor_alive": true
+    },
+    {
+      "since_kill_s": 1.04,
+      "x_state": "RUNNING",
+      "x_attempt_no": 1,
+      "x_owner": "f7d6a175-bfbc-4386-be09-cf2db79f8c8a",
+      "y_state": "BLOCKED",
+      "job_state": "RUNNING",
+      "survivor_alive": true
+    },
+    {
+      "since_kill_s": 1.55,
+      "x_state": "RUNNING",
+      "x_attempt_no": 1,
+      "x_owner": "f7d6a175-bfbc-4386-be09-cf2db79f8c8a",
+      "y_state": "BLOCKED",
+      "job_state": "RUNNING",
+      "survivor_alive": true
+    },
+    {
+      "since_kill_s": 2.05,
+      "x_state": "RUNNING",
+      "x_attempt_no": 1,
+      "x_owner": "f7d6a175-bfbc-4386-be09-cf2db79f8c8a",
+      "y_state": "BLOCKED",
+      "job_state": "RUNNING",
+      "survivor_alive": true
+    },
+    {
+      "since_kill_s": 2.56,
+      "x_state": "RUNNING",
+      "x_attempt_no": 1,
+      "x_owner": "f7d6a175-bfbc-4386-be09-cf2db79f8c8a",
+      "y_state": "BLOCKED",
+      "job_state": "RUNNING",
+      "survivor_alive": true
+    },
+    {
+      "since_kill_s": 3.06,
+      "x_state": "RUNNING",
+      "x_attempt_no": 1,
+      "x_owner": "f7d6a175-bfbc-4386-be09-cf2db79f8c8a",
+      "y_state": "BLOCKED",
+      "job_state": "RUNNING",
+      "survivor_alive": true
+    },
+    {
+      "since_kill_s": 3.56,
+      "x_state": "RUNNING",
+      "x_attempt_no": 1,
+      "x_owner": "f7d6a175-bfbc-4386-be09-cf2db79f8c8a",
+      "y_state": "BLOCKED",
+      "job_state": "RUNNING",
+      "survivor_alive": true
+    },
+    {
+      "since_kill_s": 4.07,
+      "x_state": "RUNNING",
+      "x_attempt_no": 1,
+      "x_owner": "f7d6a175-bfbc-4386-be09-cf2db79f8c8a",
+      "y_state": "BLOCKED",
+      "job_state": "RUNNING",
+      "survivor_alive": true
+    },
+    {
+      "since_kill_s": 4.57,
+      "x_state": "RUNNING",
+      "x_attempt_no": 1,
+      "x_owner": "f7d6a175-bfbc-4386-be09-cf2db79f8c8a",
+      "y_state": "BLOCKED",
+      "job_state": "RUNNING",
+      "survivor_alive": true
+    },
+    {
+      "since_kill_s": 5.08,
+      "x_state": "RUNNING",
+      "x_attempt_no": 2,
+      "x_owner": "88407f80-f149-461b-a017-d47c7d78b91f",
+      "y_state": "BLOCKED",
+      "job_state": "RUNNING",
+      "survivor_alive": true
+    }
+  ]
+}

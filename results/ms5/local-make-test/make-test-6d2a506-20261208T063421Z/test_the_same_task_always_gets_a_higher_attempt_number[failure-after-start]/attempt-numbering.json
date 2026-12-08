@@ -1,0 +1,27 @@
+{
+  "path": "failure-after-start",
+  "first_holder": [
+    "72e481cc-7f27-4143-825e-20260f7db284",
+    "X",
+    1
+  ],
+  "control_claim": [
+    "5afa0535-afe6-4f06-b19a-d819069b5cc2",
+    "X",
+    1
+  ],
+  "same_task_claim": [
+    "72e481cc-7f27-4143-825e-20260f7db284",
+    "X",
+    2
+  ],
+  "stale_report": [
+    409,
+    {
+      "error": {
+        "message": "Conflicting report for a terminal attempt",
+        "code": "CONFLICT"
+      }
+    }
+  ]
+}
