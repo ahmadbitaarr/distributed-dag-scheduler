@@ -144,9 +144,8 @@ With 100 jobs, p99 is the second-slowest job, so those two set trial 1's p99. In
 - **The L1 violation (§4.5.5) is fixed.** Metrics no longer scan history under the lock. We measured at Team 1's scale (8,000 tasks, 160 clients):
   - metrics p99 fell from 29.3 ms to 23.1 ms;
   - a 5 s lease never expired (worst renewal gap 0.38 of the lease);
-  - a 1 s lease lost leases in 2 of 4 runs, so we keep 5 s.
-
-  The measurement also showed the scheduler retains about 12 KB per task, so we raised its heap to 256 MB.
+  - a 1 s lease lost leases in 2 of 4 runs, so we keep 5 s;
+  - the scheduler retains about 12 KB per task, so we raised its heap to 256 MB.
 - **Fixed:** permanent failure semantics, a terminal job state, failure counts (§4.2.4, §4.6.5), and the disk-fill attack (§4.7.1: capped store, clear error, reclaim).
 - **Not reproduced, with tests:**
   - the 10 s child-release delay (§4.2.2): no propagation scan exists, and the child is released by the accepting command;
