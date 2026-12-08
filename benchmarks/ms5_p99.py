@@ -1,8 +1,8 @@
 """MS5 plot twist: paired job-completion p99, healthy fleet versus a fleet with one 5x-slow worker.
 
-The measurement runs inside the cluster as tests/integration/test_ms5_p99.py (the services are only
+The measurement runs inside the cluster as tests/benchmark/test_ms5_p99.py (the services are only
 reachable there). That test writes one p99-fleet.json per fleet; this module holds the workload
-generator and the scoring rule, and can rescore copied-out results:
+generator, the scoring rule and the evidence compaction, and can rescore copied-out results:
 
     python -m benchmarks.ms5_p99 <run directory containing */p99-fleet.json>
 
@@ -117,6 +117,45 @@ def table(result):
     for issue in result["problems"]:
         lines.append(f"- problem: {issue}")
     return "\n".join(lines) + "\n"
+
+
+def compact(root):
+    """Shrink a finished benchmark run so Hokea can copy it out of the runner Pod.
+
+    A full run (six fleets of ten workers) is too large for the copy-out, which failed once with
+    "unexpected EOF". Nothing unique is dropped, and every step is listed in <root>/compacted.json:
+    - `runtime/` scratch folders are removed (they are never kept as evidence);
+    - Hokea's `hokea/<role>/events/*.raw` files are removed only if byte-identical to `<role>.jsonl`;
+    - `worker-*.jsonl` and `scheduler.jsonl` are gzipped (`scheduler.jsonl` holds the same events as
+      `events.jsonl`, which stays plain, as do snapshots, manifests, metrics and p99-*.json).
+    Each original file's size and SHA-256 are recorded, so a decompressed log can be verified.
+    """
+    import gzip
+    import shutil
+    root = Path(root)
+    record = {"removed_runtime": [], "removed_duplicates": [], "gzipped": []}
+    for test_dir in sorted(p for p in root.iterdir() if p.is_dir()):
+        runtime = test_dir / "runtime"
+        if runtime.is_dir():
+            shutil.rmtree(runtime)
+            record["removed_runtime"].append(runtime.relative_to(root).as_posix())
+        for raw in sorted(test_dir.glob("hokea/*/events/*.raw")):
+            twin = test_dir / (raw.parents[1].name + ".jsonl")
+            data = raw.read_bytes()
+            if twin.is_file() and twin.read_bytes() == data:
+                record["removed_duplicates"].append({"path": raw.relative_to(root).as_posix(),
+                                                     "identical_to": twin.relative_to(root).as_posix(),
+                                                     "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()})
+                raw.unlink()
+        for log in sorted(test_dir.glob("worker-*.jsonl")) + [test_dir / "scheduler.jsonl"]:
+            if log.is_file():
+                data = log.read_bytes()
+                log.with_name(log.name + ".gz").write_bytes(gzip.compress(data, 9, mtime=0))
+                record["gzipped"].append({"path": log.relative_to(root).as_posix(), "bytes": len(data),
+                                          "sha256": hashlib.sha256(data).hexdigest()})
+                log.unlink()
+    (root / "compacted.json").write_text(json.dumps(record, indent=2))
+    return record
 
 
 def main(directory):

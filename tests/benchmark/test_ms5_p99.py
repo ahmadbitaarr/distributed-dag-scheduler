@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-from benchmarks.ms5_p99 import nearest_rank, score, table, workload
+from benchmarks.ms5_p99 import compact, nearest_rank, score, table, workload
 from tests.harness.api import binding, manifest, request, task, wait_for
 
 pytestmark = pytest.mark.skipif(os.environ.get("MS5_P99") != "1", reason="set MS5_P99=1 to run the paired p99 benchmark")
@@ -139,6 +139,8 @@ def test_calibration_slowed_worker_runs_5x_and_keeps_renewing(configured):
     measured = ratios[slow]["median"] / ratios[normal]["median"]
     result["slow_over_normal"] = measured
     (system.evidence / "p99-calibration.json").write_text(json.dumps(result, indent=2))
+    print("P99-CALIBRATION " + json.dumps({"slow_over_normal": measured, "run_time_over_delay": ratios,
+                                           "slowed": stats[slow]}))
     assert 4.0 <= measured <= 6.0, measured
     assert stats[slow]["renewals"] >= 2 * stats[slow]["succeeded"], "the slowed worker must keep heartbeating"
     assert stats[slow]["expired"] == 0
@@ -204,6 +206,14 @@ def test_fleet(configured, trial, fleet):
               "p99_ns": nearest_rank(measured), "p50_ns": nearest_rank(measured, 0.5),
               "wall_s": round(time.monotonic() - began, 3), "jobs": rows, "problems": problems}
     (system.evidence / "p99-fleet.json").write_text(json.dumps(result, indent=2))
+    # Also in pytest's output (the runner shows it with -rA), so the numbers survive a failed copy-out.
+    counters = (metrics or {}).get("counters", {}) if status == 200 else {}
+    print("P99-FLEET " + json.dumps({
+        "trial": trial, "fleet": fleet, "n": len(measured), "p99_ns": result["p99_ns"], "p50_ns": result["p50_ns"],
+        "wall_s": result["wall_s"], "problems": problems, "slowed": stats.get(names[0]) if fleet == "slow" else None,
+        "counters": {k: counters.get(k) for k in ("speculations_triggered", "backups_assigned", "backup_wins",
+                                                  "original_wins", "attempts_cancelled", "expired_attempts")},
+        "measured_duration_ns": measured}))
     if fleet == "slow":
         slowed = stats.get(names[0], {})
         assert slowed.get("attempts", 0) > 0, "the slowed worker never received work: an idle slow worker proves nothing"
@@ -217,5 +227,8 @@ def test_score_the_paired_comparison(request):
     result = score(fleets)
     (root / "p99-score.json").write_text(json.dumps(result, indent=2))
     (root / "p99-score.md").write_text(table(result))
+    print(table(result))
+    print("P99-SCORE " + json.dumps({k: result[k] for k in ("pairs", "pooled", "valid", "passed", "problems")}))
+    compact(root)                    # last test of the run: shrink the evidence before Hokea copies it out
     assert result["valid"], result["problems"]
     assert result["passed"], table(result)
